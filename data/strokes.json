@@ -1,0 +1,359 @@
+{
+  "groups": [
+    { "id": "lacunar", "name": "Lacunar syndromes" },
+    { "id": "deep", "name": "Other deep and thalamic infarcts" },
+    { "id": "haemorrhage", "name": "Haemorrhage" },
+    { "id": "large", "name": "Large-vessel (for contrast)" }
+  ],
+  "times": [
+    { "id": "onset", "label": "onset" },
+    { "id": "1h", "label": "1 h" },
+    { "id": "6h", "label": "6 h" },
+    { "id": "24h", "label": "24 h" },
+    { "id": "3d", "label": "3 days" },
+    { "id": "2w", "label": "2 weeks" },
+    { "id": "3m", "label": "3 months" }
+  ],
+  "strokes": [
+    {
+      "id": "pure-motor",
+      "name": "Pure motor hemiparesis",
+      "group": "lacunar",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "lls",
+      "summary": "The commonest lacunar syndrome: weakness of the opposite face, arm and leg in roughly equal measure, with nothing else. A single lateral lenticulostriate branch, narrowed by years of high blood pressure, closes and infarcts a few millimetres of the posterior limb of the internal capsule, where the motor fibres are packed tightest.",
+      "teaching": "No aphasia, neglect, visual-field loss or sensory loss: the cortex and the sensory pathway are spared, which is what points to a small deep infarct rather than a cortical stroke. The same syndrome can come from the base of the pons.",
+      "extraSigns": [],
+      "verified": false
+    },
+    {
+      "id": "pure-sensory",
+      "name": "Pure sensory stroke",
+      "group": "lacunar",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "thalamogeniculate",
+      "summary": "Numbness of the opposite face, arm and leg with no weakness, from a lacune in the ventral posterior thalamus, the relay for body sensation. A thalamogeniculate branch of the posterior cerebral artery is blocked.",
+      "teaching": "The face, arm and leg are all affected because VPM (face) and VPL (body) sit side by side, so one small infarct takes out all three. It often splits exactly at the midline of the face and trunk.",
+      "extraSigns": [],
+      "verified": false
+    },
+    {
+      "id": "sensorimotor",
+      "name": "Sensorimotor stroke",
+      "group": "lacunar",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "thalamogeniculate",
+      "summary": "Weakness and numbness of the same side, from a lacune that straddles the ventral posterior thalamus and the neighbouring posterior limb of the internal capsule, at the border of the thalamogeniculate and lenticulostriate territories.",
+      "teaching": "The largest lacunar syndrome and the one most easily mistaken for a cortical stroke; the absence of cortical signs still gives it away.",
+      "extraSigns": [],
+      "verified": false
+    },
+    {
+      "id": "ataxic-hemiparesis",
+      "name": "Ataxic hemiparesis",
+      "group": "lacunar",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "lls",
+      "summary": "Weakness, usually worse in the leg, together with clumsiness out of proportion to the weakness on the same side. A lacune high in the posterior limb or the corona radiata above it cuts both corticospinal fibres and the corticopontine fibres that feed the cerebellum.",
+      "teaching": "The ataxia is not cerebellar damage: the cerebellum has lost its input from the cortex. The same syndrome comes from the pons.",
+      "extraSigns": [
+        {
+          "id": "ataxia",
+          "text": "Ataxia of the weak arm and leg, more than the weakness explains",
+          "kind": "movement",
+          "side": "contra",
+          "parts": ["arm", "leg"],
+          "because": "Corticopontocerebellar fibres running beside the corticospinal tract; these fibre tracts are added in M4, so this sign comes from the syndrome's definition."
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "dysarthria-clumsy-hand",
+      "name": "Dysarthria–clumsy hand",
+      "group": "lacunar",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "lls",
+      "summary": "Slurred speech and a clumsy, slightly weak hand, often with weakness of the lower face. The lacune lies at the genu of the internal capsule, where the corticobulbar fibres to the face and tongue bend round.",
+      "teaching": "The mildest lacunar syndrome, and the one most often missed. It is also classically pontine.",
+      "extraSigns": [
+        {
+          "id": "clumsy-hand",
+          "text": "Clumsy hand: poor fine movements and handwriting",
+          "kind": "movement",
+          "side": "contra",
+          "parts": ["arm"],
+          "because": "Partial damage to hand corticospinal and corticopontine fibres at the genu; tracts are added in M4, so this sign comes from the syndrome's definition."
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "dejerine-roussy",
+      "name": "Dejerine–Roussy syndrome (central post-stroke pain)",
+      "group": "deep",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "thalamogeniculate",
+      "summary": "A ventral posterior thalamic infarct first causes numbness of the opposite side. Weeks to months later, in a minority of patients, the numb side develops burning or aching pain, and light touch can hurt (allodynia). Move the time slider to 3 months to see it appear.",
+      "teaching": "The pain comes from the injured sensory system itself, not from the body, so ordinary painkillers help little.",
+      "extraSigns": [
+        {
+          "id": "central-pain",
+          "text": "Burning pain and allodynia over the numb side",
+          "kind": "sensory",
+          "side": "contra",
+          "parts": ["face", "arm", "leg", "trunk"],
+          "because": "Maladaptive change in the injured ventral posterior thalamus and its pathways; develops weeks to months later.",
+          "from": "3m"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "paramedian-thalamic",
+      "name": "Paramedian thalamic infarct (artery of Percheron)",
+      "group": "deep",
+      "type": "infarct",
+      "sides": ["L", "R", "both"],
+      "culprit": "paramedian",
+      "summary": "Infarction of the medial thalamus from a paramedian (thalamoperforating) artery off P1. Choose 'both' for the artery of Percheron, a single trunk that supplies both medial thalami, so one clot infarcts both.",
+      "teaching": "Sudden coma or deep sleepiness in a young patient with a normal-looking CT should raise the question of bilateral paramedian thalamic infarcts; MRI with DWI shows them.",
+      "extraSigns": [
+        {
+          "id": "vertical-gaze",
+          "text": "Vertical gaze palsy (especially looking up)",
+          "kind": "eye",
+          "side": "both",
+          "parts": [],
+          "because": "Rostral midbrain centres for vertical gaze, supplied by the same paramedian arteries; not modelled as a structure.",
+          "bilateralOnly": true
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "tuberothalamic",
+      "name": "Tuberothalamic (anterior thalamic) infarct",
+      "group": "deep",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "tuberothalamic",
+      "summary": "Infarction of the anterior thalamus from the tuberothalamic (polar) artery off the posterior communicating artery. Mostly cognitive and behavioural, with little weakness.",
+      "teaching": "Can look like a sudden dementia: apathy, poor memory, perseveration and personality change. Left-sided lesions affect verbal memory more, right-sided visual memory.",
+      "extraSigns": [
+        {
+          "id": "perseveration",
+          "text": "Perseveration and personality change",
+          "kind": "cognitive",
+          "side": "none",
+          "parts": [],
+          "because": "Disconnection of the anterior and mediodorsal thalamus from the prefrontal cortex."
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "anterior-choroidal",
+      "name": "Anterior choroidal artery syndrome",
+      "group": "deep",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "achoroidal",
+      "summary": "Infarction of the lower posterior limb of the internal capsule, the pallidum and the start of the optic radiation. The classic triad is weakness, numbness and loss of the opposite half of the visual field.",
+      "teaching": "Sometimes the triad is incomplete; weakness alone can mimic a lenticulostriate lacune.",
+      "extraSigns": [
+        {
+          "id": "hemianopia-ach",
+          "text": "Loss of the opposite half of the visual field (homonymous hemianopia)",
+          "kind": "visual",
+          "side": "contra",
+          "parts": [],
+          "because": "Lateral geniculate body and the start of the optic radiation; not modelled as structures."
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "caudate-infarct",
+      "name": "Caudate infarct",
+      "group": "deep",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "heubner",
+      "summary": "Infarction of the caudate head and anterior limb of the internal capsule from the recurrent artery of Heubner or the medial lenticulostriates. Behavioural rather than motor.",
+      "teaching": "Abulia, a striking loss of drive and spontaneous speech and action, is the hallmark. Mild weakness can come from involvement of the anterior limb.",
+      "extraSigns": [],
+      "verified": false
+    },
+    {
+      "id": "hemiballismus",
+      "name": "Hemiballismus",
+      "group": "deep",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "paramedian",
+      "summary": "A small infarct in the subthalamic nucleus releases the opposite limbs into large, flinging, involuntary movements.",
+      "teaching": "The subthalamic nucleus drives the brake of the basal ganglia (the internal pallidum); without it, the thalamus is released. Usually improves over weeks.",
+      "extraSigns": [],
+      "verified": false
+    },
+    {
+      "id": "striatocapsular",
+      "name": "Striatocapsular infarct",
+      "group": "deep",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "m1",
+      "summary": "A large comma-shaped infarct of the putamen, caudate and internal capsule, from a clot in M1 that covers the origins of all the lenticulostriates at once while the cortex survives on collateral flow.",
+      "teaching": "Unlike a lacune, it often comes with cortical signs (aphasia or neglect), because the cortex above is underperfused even though it does not infarct.",
+      "extraSigns": [
+        {
+          "id": "hypoperfusion-aphasia",
+          "text": "Aphasia (left) or neglect (right) from cortical hypoperfusion",
+          "kind": "language",
+          "side": "none",
+          "parts": [],
+          "because": "The middle cerebral cortex is underperfused but not infarcted, so these signs often recover."
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "putaminal-haemorrhage",
+      "name": "Putaminal haemorrhage",
+      "group": "haemorrhage",
+      "type": "haemorrhage",
+      "sides": ["L", "R"],
+      "culprit": "lls",
+      "summary": "The commonest site of hypertensive intracerebral haemorrhage. A lateral lenticulostriate artery ruptures and the haematoma spreads from the putamen into the posterior limb of the internal capsule.",
+      "teaching": "Symptoms grow over minutes as the haematoma expands, with headache and vomiting; a large one deviates the eyes toward the side of the bleed. CT shows it at once, so CT comes first in every acute stroke, before any clot-busting treatment.",
+      "extraSigns": [
+        {
+          "id": "gaze-toward",
+          "text": "Eyes deviated toward the side of the bleed",
+          "kind": "eye",
+          "side": "toward",
+          "parts": [],
+          "because": "Frontal eye field fibres in the internal capsule; seen with larger haematomas.",
+          "minVolumeMl": 15
+        },
+        {
+          "id": "raised-icp",
+          "text": "Headache, vomiting and falling consciousness",
+          "kind": "other",
+          "side": "none",
+          "parts": [],
+          "because": "Mass effect: the haematoma raises the pressure inside the skull.",
+          "minVolumeMl": 25
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "thalamic-haemorrhage",
+      "name": "Thalamic haemorrhage",
+      "group": "haemorrhage",
+      "type": "haemorrhage",
+      "sides": ["L", "R"],
+      "culprit": "thalamogeniculate",
+      "summary": "The second commonest hypertensive haemorrhage. Sensory loss dominates, with weakness when it spreads to the internal capsule, and it often breaks into the third and lateral ventricles.",
+      "teaching": "Blood in the ventricles can block the outflow of cerebrospinal fluid and cause acute hydrocephalus, which may need an external ventricular drain.",
+      "extraSigns": [
+        {
+          "id": "down-and-in",
+          "text": "Eyes deviated down and in, as if looking at the tip of the nose; small pupils",
+          "kind": "eye",
+          "side": "both",
+          "parts": [],
+          "because": "Pressure on the vertical gaze centres of the upper midbrain.",
+          "minVolumeMl": 10
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "caudate-haemorrhage",
+      "name": "Caudate haemorrhage",
+      "group": "haemorrhage",
+      "type": "haemorrhage",
+      "sides": ["L", "R"],
+      "culprit": "heubner",
+      "summary": "Bleeding into the caudate head, which forms the wall of the frontal horn, so it almost always ruptures into the lateral ventricle.",
+      "teaching": "Sudden headache, vomiting, neck stiffness and confusion with little weakness: it can look like a subarachnoid haemorrhage.",
+      "extraSigns": [
+        {
+          "id": "meningism",
+          "text": "Sudden headache, vomiting and neck stiffness",
+          "kind": "other",
+          "side": "none",
+          "parts": [],
+          "because": "Blood in the ventricles and cerebrospinal fluid."
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "mca-occlusion",
+      "name": "Middle cerebral artery (M1) occlusion",
+      "group": "large",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "m1",
+      "summary": "A clot in M1 infarcts the lateral cortex of the hemisphere and the deep structures fed by the lenticulostriates.",
+      "teaching": "Compare it with a lacune: the same weakness, but now with aphasia (left) or neglect (right), gaze deviation and a visual-field cut. This is the stroke that mechanical thrombectomy treats.",
+      "extraSigns": [],
+      "verified": false
+    },
+    {
+      "id": "aca-occlusion",
+      "name": "Anterior cerebral artery occlusion",
+      "group": "large",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "aca",
+      "summary": "A clot beyond the anterior communicating artery infarcts the medial frontal and parietal lobe.",
+      "teaching": "The leg is weaker than the arm because the leg area of the motor cortex hangs over the medial surface, in the anterior cerebral territory.",
+      "extraSigns": [],
+      "verified": false
+    },
+    {
+      "id": "top-of-basilar",
+      "name": "Top of the basilar syndrome",
+      "group": "large",
+      "type": "infarct",
+      "sides": ["both"],
+      "culprit": "basilar",
+      "summary": "A clot at the tip of the basilar artery blocks the perforators to both thalami and the midbrain, and often both posterior cerebral arteries.",
+      "teaching": "Drowsiness or coma, vertical gaze palsy, pupil changes, memory loss and sometimes cortical blindness. Emergency treatment is the same as for other large-vessel strokes.",
+      "extraSigns": [
+        {
+          "id": "vertical-gaze-basilar",
+          "text": "Vertical gaze palsy and abnormal pupils",
+          "kind": "eye",
+          "side": "both",
+          "parts": [],
+          "because": "Rostral midbrain centres for vertical gaze and the third nerve nuclei; not modelled as structures."
+        }
+      ],
+      "verified": false
+    },
+    {
+      "id": "pca-occlusion",
+      "name": "Posterior cerebral artery (P2) occlusion",
+      "group": "large",
+      "type": "infarct",
+      "sides": ["L", "R"],
+      "culprit": "p2",
+      "summary": "A clot in P2 infarcts the occipital lobe and, because it is upstream of the thalamogeniculate and posterior choroidal branches, the lateral and posterior thalamus too.",
+      "teaching": "The main sign is loss of the opposite half of the visual field, usually sparing central vision because the occipital pole also receives middle cerebral blood. With the thalamus involved, sensory loss is added.",
+      "extraSigns": [],
+      "verified": false
+    }
+  ]
+}

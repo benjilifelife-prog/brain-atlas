@@ -5,20 +5,20 @@ import {
   DataTexture,
   DoubleSide,
   GLSL3,
-  LinearFilter,
-  NearestFilter,
-  RedFormat,
   RGBAFormat,
   ShaderMaterial,
-  UnsignedByteType,
+  Vector2,
   Vector3,
 } from 'three'
 import type { ThreeEvent } from '@react-three/fiber'
 import { meshMeta, mniToScene, parseMeshName, sceneToMni, structureById } from '../data/atlas'
 import { arterySides, familyById, territoryKeys, vessels } from '../data/vessels'
+import { timeIds } from '../data/strokes'
 import { sameSelection, useBrainStore, type Selection } from '../state/useBrainStore'
+import { looks } from '../stroke/imaging'
+import { useLesionTexture } from '../stroke/useLesionTexture'
+import { loadVolume } from './volumes'
 
-const BASE = import.meta.env.BASE_URL
 const { dims, originMni, labels } = meshMeta.volume
 
 /** Label volumes kept on the CPU too, so the slice can say what is under the pointer. */
@@ -48,20 +48,6 @@ export function labelAt(mni: readonly number[]): { id: string; side: 'L' | 'R' |
   if (i < 0 || j < 0 || k < 0 || i >= dims[0] || j >= dims[1] || k >= dims[2]) return null
   const n = labelData[i + dims[0] * (j + dims[1] * k)]
   return n ? parseMeshName(labels[n - 1]) : null
-}
-
-async function loadVolume(url: string, filter: typeof LinearFilter | typeof NearestFilter): Promise<Data3DTexture> {
-  const buf = await (await fetch(url)).arrayBuffer()
-  const data = new Uint8Array(buf)
-  if (data.length !== dims[0] * dims[1] * dims[2]) throw new Error(`${url}: ${data.length} bytes, expected ${dims.join('×')}`)
-  const tex = new Data3DTexture(data, dims[0], dims[1], dims[2])
-  tex.format = RedFormat
-  tex.type = UnsignedByteType
-  tex.minFilter = filter
-  tex.magFilter = filter
-  tex.unpackAlignment = 1
-  tex.needsUpdate = true
-  return tex
 }
 
 /** Territory value n -> its family colour; alpha marks the selected artery's territories. */
@@ -117,6 +103,12 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uOrigin;
   uniform vec3 uDims;
   uniform float uOverlay;
+  uniform sampler3D uLesion;
+  uniform float uLesionOn;
+  uniform float uTintLesion;
+  uniform vec2 uInf;
+  uniform vec2 uBlood;
+  uniform vec2 uIvh;
   in vec3 vWorld;
   out vec4 fragColor;
   void main() {
@@ -125,7 +117,15 @@ const fragmentShader = /* glsl */ `
     if (any(lessThan(tc, vec3(0.0))) || any(greaterThan(tc, vec3(1.0)))) discard;
     float g = texture(uT1, tc).r;
     float label = floor(texture(uLabels, tc).r * 255.0 + 0.5);
-    if (g < 0.5 / 255.0 && label < 0.5) discard;
+    float lesion = uLesionOn > 0.5 ? floor(texture(uLesion, tc).r * 255.0 + 0.5) : 0.0;
+    if (g < 0.5 / 255.0 && label < 0.5 && lesion < 0.5) discard;
+    // Lesion appearance on simulated DWI/CT: x = 0 adds to the tissue, x = 1 replaces it.
+    if (lesion > 0.5 && uTintLesion < 0.5) {
+      vec2 look = lesion < 1.5 ? uInf : lesion < 2.5 ? uBlood : uIvh;
+      g = clamp(look.x > 0.5 ? look.y : g + look.y, 0.0, 1.0);
+    }
+    // Scans are read with a narrow window: stretch the contrast (CSF black, blood near white).
+    if (uTintLesion < 0.5 && g > 0.5 / 255.0) g = clamp((g - 0.14) * 1.45, 0.0, 1.0);
     // The volume holds display (sRGB) values; the renderer expects linear light.
     vec3 col = vec3(pow(g, 2.2)) * 0.92;
     if (label > 0.5) {
@@ -133,6 +133,10 @@ const fragmentShader = /* glsl */ `
       // Tint the MRI rather than paint over it, so the real grey-white contrast shows through.
       vec3 tint = pow(p.rgb, vec3(2.2)) * (0.25 + 0.9 * pow(g, 2.2));
       col = mix(col, tint, uOverlay * (0.08 + 0.77 * p.a));
+    }
+    if (lesion > 0.5 && uTintLesion > 0.5) {
+      vec3 tint = lesion < 1.5 ? vec3(0.42, 0.14, 1.0) : lesion < 2.5 ? vec3(0.75, 0.02, 0.03) : vec3(0.45, 0.0, 0.02);
+      col = mix(col, tint * (0.35 + 0.8 * pow(g, 2.2)), 0.7);
     }
     fragColor = vec4(col, 1.0);
   }
@@ -150,12 +154,24 @@ export function SlicePlane() {
   const overlay = useBrainStore((s) => s.labels)
   const layer = useBrainStore((s) => s.layer)
   const artery = useBrainStore((s) => s.artery)
+  const imaging = useBrainStore((s) => s.imaging)
+  const strokeTime = useBrainStore((s) => s.strokeTime)
+  const lesionTex = useLesionTexture()
+  const [modalityTex, setModalityTex] = useState<Partial<Record<'ct' | 'dwi', Data3DTexture>>>({})
   const [textures, setTextures] = useState<{ t1: Data3DTexture; labels: Data3DTexture } | null>(null)
+  const inStroke = layer === 'stroke'
+
+  useEffect(() => {
+    if (slice === 'off' || !inStroke || imaging === 't1' || modalityTex[imaging]) return
+    loadVolume(imaging)
+      .then((t) => setModalityTex((m) => ({ ...m, [imaging]: t })))
+      .catch((err) => console.error('[brain-atlas] imaging volume', err))
+  }, [slice, inStroke, imaging, modalityTex])
   const [territoryTex, setTerritoryTex] = useState<Data3DTexture | null>(null)
 
   useEffect(() => {
     if (slice === 'off' || layer !== 'vessels' || territoryTex) return
-    loadVolume(`${BASE}volumes/territories.bin`, NearestFilter)
+    loadVolume('territories')
       .then((t) => {
         territoryData = t.image.data as Uint8Array
         setTerritoryTex(t)
@@ -166,7 +182,7 @@ export function SlicePlane() {
   useEffect(() => {
     if (slice === 'off' || textures) return
     let cancelled = false
-    Promise.all([loadVolume(`${BASE}volumes/t1.bin`, LinearFilter), loadVolume(`${BASE}volumes/labels.bin`, NearestFilter)])
+    Promise.all([loadVolume('t1'), loadVolume('labels')])
       .then(([t1, lab]) => {
         labelData = lab.image.data as Uint8Array
         if (!cancelled) setTextures({ t1, labels: lab })
@@ -197,6 +213,12 @@ export function SlicePlane() {
         uOrigin: { value: new Vector3(...originMni) },
         uDims: { value: new Vector3(...dims) },
         uOverlay: { value: 1 },
+        uLesion: { value: textures.labels },
+        uLesionOn: { value: 0 },
+        uTintLesion: { value: 1 },
+        uInf: { value: new Vector2() },
+        uBlood: { value: new Vector2() },
+        uIvh: { value: new Vector2() },
       },
     })
     // The palette and overlay are swapped in the effect below without rebuilding the material.
@@ -208,7 +230,21 @@ export function SlicePlane() {
     material.uniforms.uLabels.value = showTerritories ? territoryTex : textures.labels
     // Territories cover the whole slice, so they are tinted more lightly than the small nuclei.
     material.uniforms.uOverlay.value = overlay ? (showTerritories ? 0.62 : 1) : 0
-  }, [material, palette, overlay, showTerritories, territoryTex, textures])
+
+    // Stroke layer: simulated scan underneath, lesion at the chosen time, no anatomy colours on a scan.
+    const scan = inStroke && imaging !== 't1' ? modalityTex[imaging] : undefined
+    material.uniforms.uT1.value = scan ?? textures.t1
+    const lesionOn = inStroke && lesionTex !== null
+    material.uniforms.uLesionOn.value = lesionOn ? 1 : 0
+    if (lesionTex) material.uniforms.uLesion.value = lesionTex
+    material.uniforms.uTintLesion.value = !scan ? 1 : 0
+    if (inStroke && scan) material.uniforms.uOverlay.value = 0
+    const l = looks(imaging, timeIds[strokeTime])
+    const set = (u: string, look: { op: string; value: number }) => (material.uniforms[u].value as Vector2).set(look.op === 'abs' ? 1 : 0, look.value)
+    set('uInf', l.infarct)
+    set('uBlood', l.blood)
+    set('uIvh', l.ivh)
+  }, [material, palette, overlay, showTerritories, territoryTex, textures, inStroke, imaging, modalityTex, lesionTex, strokeTime])
 
   if (slice === 'off' || !material) return null
 

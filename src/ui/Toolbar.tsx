@@ -1,3 +1,4 @@
+import { strokeData } from '../data/strokes'
 import { useBrainStore, type Layer, type SliceMode, type ViewPreset } from '../state/useBrainStore'
 
 const VIEWS: [ViewPreset, string][] = [
@@ -6,11 +7,13 @@ const VIEWS: [ViewPreset, string][] = [
   ['left', 'Left'],
   ['right', 'Right'],
   ['top', 'Top'],
+  ['bottom', 'Below'],
 ]
 
 const LAYERS: [Layer, string][] = [
   ['anatomy', 'Anatomy'],
   ['vessels', 'Blood supply'],
+  ['stroke', 'Stroke'],
 ]
 
 const SLICES: [SliceMode, string][] = [
@@ -34,7 +37,9 @@ export function Toolbar() {
   const hidden = useBrainStore((s) => s.cortexHidden)
   const labels = useBrainStore((s) => s.labels)
   const layer = useBrainStore((s) => s.layer)
-  const { setLayer, requestView, setSlice, setSlicePos, setCortex, toggleHemisphere, toggleLabels } = useBrainStore.getState()
+  const imaging = useBrainStore((s) => s.imaging)
+  const strokeTime = useBrainStore((s) => s.strokeTime)
+  const { setImaging, setStrokeTime, setLayer, requestView, setSlice, setSlicePos, setCortex, toggleHemisphere, toggleLabels } = useBrainStore.getState()
 
   return (
     <div className="toolbar panel" role="toolbar" aria-label="View controls">
@@ -48,6 +53,34 @@ export function Toolbar() {
           ))}
         </div>
       </div>
+
+      {layer === 'stroke' && (
+        <>
+          <div className="tool">
+            <span className="caps">Imaging</span>
+            <div className="seg">
+              {(['dwi', 'ct', 't1'] as const).map((m) => (
+                <button key={m} type="button" aria-pressed={imaging === m} className={imaging === m ? 'is-on' : ''} onClick={() => setImaging(m)}>
+                  {m === 't1' ? 'Map on T1' : m.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="tool time">
+            <span className="caps">Time</span>
+            <input
+              type="range"
+              min={0}
+              max={strokeData.times.length - 1}
+              step={1}
+              value={strokeTime}
+              onChange={(e) => setStrokeTime(Number(e.target.value))}
+              aria-label="Time since onset"
+            />
+            <span className="slider__value">{strokeData.times[strokeTime].label}</span>
+          </div>
+        </>
+      )}
 
       <div className="tool">
         <span className="caps">View</span>

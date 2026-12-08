@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react'
 import { Color, type BufferGeometry, type Material, type Mesh, MeshPhysicalMaterial, type Plane } from 'three'
 import { parseMeshName, sceneToMni, structureById, type Side } from '../data/atlas'
 import { arteryById, suppliedStructures } from '../data/vessels'
+import { coverageOf } from '../stroke/current'
 import { sameSelection, useBrainStore, type Selection } from '../state/useBrainStore'
 import { isClipped, useClipPlanes } from './clipping'
 
@@ -119,7 +120,18 @@ function DeepPart({ part, clip }: { part: Part; clip: Plane[] }) {
   const somethingSelected = useBrainStore((st) => st.selected !== null && st.selected.id !== 'cortex')
   // Blood-supply layer: the nuclei recede so the arteries read, and the ones the selected
   // artery feeds come forward.
-  const supply = useBrainStore((st) => (st.layer === 'vessels' ? supplyState(st.artery, part.name, part.id) : null))
+  const supply = useBrainStore((st) =>
+    st.layer === 'vessels'
+      ? supplyState(st.artery, part.name, part.id)
+      : st.layer === 'stroke'
+        ? // Stroke layer: the structures the lesion destroys come forward.
+          (coverageOf(st.stroke)?.[part.name] ?? 0) >= 0.05
+          ? 'lit'
+          : st.stroke
+            ? 'ghost'
+            : 'ghost-strong'
+        : null,
+  )
   const hover = useBrainStore((st) => st.hover)
   const select = useBrainStore((st) => st.select)
   const setCursor = useBrainStore((st) => st.setCursor)
@@ -183,7 +195,9 @@ function CortexHalf({ part, clip }: { part: Part; clip: Plane[] }) {
   const mode = useBrainStore((s) => s.cortex)
   const hidden = useBrainStore((s) => (part.side ? s.cortexHidden[part.side] : false))
   const selected = useBrainStore((s) => s.selected?.id === 'cortex')
-  const focusing = useBrainStore((s) => (s.selected !== null && s.selected.id !== 'cortex') || s.artery !== null)
+  const focusing = useBrainStore(
+    (s) => (s.selected !== null && s.selected.id !== 'cortex') || s.artery !== null || (s.layer === 'stroke' && s.stroke !== null),
+  )
   const glass = useMemo(makeGlassCortex, [])
   // Close up, the cortex would fill the screen: thin it to a faint outline while a deep structure is in focus.
   useFrame((_, dt) => {

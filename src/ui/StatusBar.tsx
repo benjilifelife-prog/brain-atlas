@@ -54,7 +54,7 @@ export function StatusBar() {
           slice <strong>{slice === 'off' ? 'off' : `${slice} ${axis} = ${pos! >= 0 ? '+' : ''}${pos} mm`}</strong>
         </span>
         <span>
-          layer <strong>{layer === 'vessels' ? 'blood supply' : 'anatomy'}</strong>
+          layer <strong>{layer === 'vessels' ? 'blood supply' : layer}</strong>
         </span>
         <span className="statusbar__grow">radiological convention · patient left on screen right</span>
         <button type="button" onClick={() => setCredits(!credits)} aria-expanded={credits}>

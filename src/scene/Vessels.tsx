@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { mniToScene, sceneToMni } from '../data/atlas'
 import { arteryById, parseArteryName, vessels } from '../data/vessels'
 import { sameSelection, useBrainStore, type Selection } from '../state/useBrainStore'
+import { blockedArteries } from '../stroke/current'
 import { isClipped, useClipPlanes } from './clipping'
 import { variableTube } from './tube'
 
@@ -40,7 +41,7 @@ export function useVesselGroups(): VesselGroup[] {
   }, [])
 }
 
-function Vessel({ group, clip }: { group: VesselGroup; clip: Plane[] }) {
+function Vessel({ group, clip, blocked }: { group: VesselGroup; clip: Plane[]; blocked: boolean }) {
   const material = useMemo(
     () =>
       new MeshPhysicalMaterial({
@@ -62,7 +63,20 @@ function Vessel({ group, clip }: { group: VesselGroup; clip: Plane[] }) {
     material.needsUpdate = true
   }, [material, clip])
 
+  const strokeLayer = useBrainStore((s) => s.layer === 'stroke')
   useEffect(() => {
+    if (strokeLayer) {
+      // No flow beyond a clot: the vessel drains of colour.
+      material.color.set(blocked ? '#3b3440' : group.kind === 'atlas' ? ARTERIAL : SCHEMATIC)
+      material.emissive.set(blocked ? '#000000' : '#ff3040')
+      material.emissiveIntensity = blocked ? 0 : isHovered ? 0.6 : 0.08
+      material.transparent = !blocked && !isHovered
+      material.opacity = blocked || isHovered ? 1 : 0.45
+      material.depthWrite = !material.transparent
+      material.needsUpdate = true
+      return
+    }
+    material.color.set(group.kind === 'atlas' ? ARTERIAL : SCHEMATIC)
     const dim = anySelected && !isSelected
     material.emissive.set(isSelected ? '#ff5a68' : '#ff3040')
     material.emissiveIntensity = isSelected ? 0.9 : isHovered ? 0.6 : 0.12
@@ -70,7 +84,7 @@ function Vessel({ group, clip }: { group: VesselGroup; clip: Plane[] }) {
     material.opacity = dim ? 0.22 : 1
     material.depthWrite = !dim
     material.needsUpdate = true
-  }, [material, isSelected, isHovered, anySelected])
+  }, [material, isSelected, isHovered, anySelected, strokeLayer, blocked, group.kind])
 
   return (
     <mesh
@@ -94,6 +108,13 @@ function Vessel({ group, clip }: { group: VesselGroup; clip: Plane[] }) {
         if (isClipped(e.point)) return
         e.stopPropagation()
         const st = useBrainStore.getState()
+        if (st.layer === 'stroke') {
+          // Stroke layer: clicking an artery blocks it. The basilar feeds both sides, so it
+          // gives the top-of-the-basilar syndrome; the ACA side is taken from where it was clicked.
+          if (group.sel.id === 'basilar') st.setStroke({ kind: 'syndrome', id: 'top-of-basilar', side: 'both', size: 'M' })
+          else st.setStroke({ kind: 'custom', artery: group.sel.id, side: group.sel.side ?? (e.point.x < 0 ? 'L' : 'R') })
+          return
+        }
         st.selectArtery(isSelected ? null : group.sel)
       }}
     />
@@ -102,15 +123,17 @@ function Vessel({ group, clip }: { group: VesselGroup; clip: Plane[] }) {
 
 export function Vessels() {
   const layer = useBrainStore((s) => s.layer)
+  const stroke = useBrainStore((s) => s.stroke)
   const groups = useVesselGroups()
   const clip = useClipPlanes()
-  if (layer !== 'vessels') return null
+  const blocked = useMemo(() => blockedArteries(layer === 'stroke' ? stroke : null), [layer, stroke])
+  if (layer !== 'vessels' && layer !== 'stroke') return null
   return (
     <group>
       {groups
         .filter((g) => arteryById.has(g.sel.id))
         .map((g) => (
-          <Vessel key={g.name} group={g} clip={clip} />
+          <Vessel key={g.name} group={g} clip={clip} blocked={blocked.groups.has(g.name)} />
         ))}
     </group>
   )

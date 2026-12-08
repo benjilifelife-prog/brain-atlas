@@ -84,6 +84,41 @@ All 17 entries are unverified. Worth checking hardest:
 - The level-1 table in the atlas download has typos in the side labels; sides are taken from where
   each label actually lies.
 
+## Strokes (M3)
+
+### Syndrome text (`data/strokes.json`)
+
+All 19 entries are unverified. Worth checking: the haematoma volume thresholds used for "eyes
+toward the lesion" (15 mL) and raised pressure (25 mL); the "down and in" eyes of thalamic
+haemorrhage (from 10 mL); the hemispheric memory split for anterior thalamic infarcts.
+
+### Lesions (`tools/atlas/build_lesions.py`)
+
+- Lacune sizes and positions are chosen by rule (ovoid radii in the script). Volumes 0.13–0.7 mL;
+  real lacunes are up to about 1.5 cm across.
+- Haematoma sizes: putaminal 8/25/50 mL, thalamic 5/12/25, caudate 4/10/20. Ventricular blood
+  is the ventricle within a set distance of the haematoma (a rule, not a simulation of flow).
+- **Posterior limb split**: front two thirds = motor, back third = sensory radiation (33rd
+  percentile of y). A teaching approximation to be replaced by real tracts in M4.
+- Cortical coverage counts grey matter within 8 mm of the brain surface inside each territory.
+- The anterior choroidal lesion is the atlas territory plus the lower posterior limb, with the
+  subthalamic nucleus, nigra and red nucleus excluded by rule.
+
+### Deficit rules (`src/stroke/deficits.ts`)
+
+Thresholds (fraction of each region destroyed) are set so a few-millimetre lacune in the capsule
+counts and a near miss does not: front of the posterior limb 5 %, back 8 %, genu 8 %, ventral
+posterior thalamus 10 %, cortex 30 %. Check the rule list itself as clinical localisation. The
+patient is assumed right-handed with left-hemisphere language.
+
+### Simulated imaging (`src/stroke/imaging.ts`, `public/volumes/ct.bin`, `dwi.bin`)
+
+The CT and DWI bases are synthesised from tissue probabilities (CSF ~8, white ~28, grey ~38
+HU). Lesion grey levels over time follow the textbook course (DWI bright from minutes and
+pseudonormalising at 10–14 days; CT infarct visible from about 6 h and darkest at days 2–5, with
+fogging around 2 weeks; blood hyperdense acutely and isodense by about 2 weeks). These are
+illustrations, not measurements.
+
 ## Display conventions
 
 - Slices use the radiological convention (decided 2026-12-07): axial seen from the feet and coronal

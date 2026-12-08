@@ -36,6 +36,24 @@ npm run dev
   the deep structures inside it, with the percentage of each.
 - On an MRI slice, the Blood supply layer shows the classic **territory map** on the real scan.
 
+## Strokes (M3)
+
+- **19 syndromes**, each on either side: Fisher's five lacunar syndromes, Dejerine–Roussy,
+  paramedian thalamic (including the artery of Percheron), tuberothalamic, anterior choroidal,
+  caudate, hemiballismus, striatocapsular; putaminal, thalamic and caudate haemorrhage (three
+  sizes, with ventricular spread); and M1, ACA, top-of-the-basilar and P2 occlusions for contrast.
+  Or click any artery in the Stroke layer to block it.
+- **Lesions come from the atlas data**: lacunes are small vertical ovoids inside the right nucleus or
+  limb of the capsule, territorial infarcts use the stroke-derived territories, and haematomas
+  are irregular ovoids of the chosen volume in brain tissue.
+- **Deficits are computed** from the fraction of each structure the lesion destroys, using
+  standard localisation rules (`src/stroke/deficits.ts`), and shown on a body map with the reason
+  for every sign. A few signs that need structures not yet modelled (fibre tracts, gaze centres,
+  the optic radiation) come from the syndrome's definition and are marked as such.
+- **Simulated DWI and CT** on the template brain with a time slider from onset to 3 months: DWI
+  bright within the hour, CT normal for hours then dark; blood bright on CT at once, fading over
+  weeks.
+
 ## Rebuilding the meshes
 
 ```sh

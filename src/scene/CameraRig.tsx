@@ -37,10 +37,15 @@ export const HOME_POSITION: [number, number, number] = [
 function focalShift(distance: number, width: number, height: number, cardOpen: boolean): number {
   const wide = width > 820
   const left = wide ? 304 : 0
-  const right = wide && cardOpen ? 392 : 0
+  const right = wide && cardOpen ? 432 : 0
   const shiftPx = (left + (width - right)) / 2 - width / 2
   const worldPerPx = (2 * distance * Math.tan((FOV * Math.PI) / 360)) / height
   return -shiftPx * worldPerPx
+}
+
+function cardIsOpen(): boolean {
+  const s = useBrainStore.getState()
+  return s.selected !== null || s.artery !== null || (s.layer === 'stroke' && s.stroke !== null)
 }
 
 export function CameraRig() {
@@ -61,8 +66,16 @@ export function CameraRig() {
     const [x, y, z] = offset
     const animate = viewRequest.n > 0
     void c.setLookAt(x + TARGET.x, y + TARGET.y, z + TARGET.z, TARGET.x, TARGET.y, TARGET.z, animate)
-    void c.setFocalOffset(focalShift(Math.hypot(...offset), size.width, size.height, false), 0, 0, animate)
+    void c.setFocalOffset(focalShift(Math.hypot(...offset), size.width, size.height, cardIsOpen()), 0, 0, animate)
   }, [viewRequest, size])
+
+  // The stroke card opens and closes without a selection: keep the picture clear of it.
+  const strokeOpen = useBrainStore((s) => s.layer === 'stroke' && s.stroke !== null)
+  useEffect(() => {
+    const c = ref.current
+    if (!c) return
+    void c.setFocalOffset(focalShift(c.distance, size.width, size.height, cardIsOpen()), 0, 0, true)
+  }, [strokeOpen, size])
 
   // Fly to the selection, keeping the current viewing direction so the user stays oriented.
   useEffect(() => {

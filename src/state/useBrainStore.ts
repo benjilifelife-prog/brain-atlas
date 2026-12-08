@@ -2,7 +2,14 @@ import { create } from 'zustand'
 import type { Side } from '../data/atlas'
 
 /** Which story the scene tells: the nuclei themselves, or the arteries that feed them. */
-export type Layer = 'anatomy' | 'vessels'
+export type Layer = 'anatomy' | 'vessels' | 'stroke'
+
+export type Imaging = 't1' | 'dwi' | 'ct'
+
+/** A syndrome from the list, or a custom occlusion of any artery. */
+export type StrokeChoice =
+  | { kind: 'syndrome'; id: string; side: 'L' | 'R' | 'both'; size: 'S' | 'M' | 'L' }
+  | { kind: 'custom'; artery: string; side: 'L' | 'R' }
 
 export type SliceMode = 'off' | 'axial' | 'coronal' | 'sagittal'
 export type ViewPreset = 'home' | 'front' | 'left' | 'top' | 'right' | 'bottom'
@@ -14,6 +21,10 @@ export interface Selection {
 
 interface BrainState {
   layer: Layer
+  stroke: StrokeChoice | null
+  /** Index into strokes.json "times". */
+  strokeTime: number
+  imaging: Imaging
   /** The selected or hovered artery (blood-supply layer). Same shape as a structure selection. */
   artery: Selection | null
   arteryHover: Selection | null
@@ -33,6 +44,9 @@ interface BrainState {
   /** MNI mm under the pointer, for the status bar readout. */
   cursor: [number, number, number] | null
   setLayer: (layer: Layer) => void
+  setStroke: (s: StrokeChoice | null) => void
+  setStrokeTime: (t: number) => void
+  setImaging: (m: Imaging) => void
   selectArtery: (s: Selection | null) => void
   hoverArtery: (s: Selection | null) => void
   hoverTerritory: (t: string | null) => void
@@ -49,6 +63,9 @@ interface BrainState {
 
 export const useBrainStore = create<BrainState>((set) => ({
   layer: 'anatomy',
+  stroke: null,
+  strokeTime: 3,
+  imaging: 'dwi',
   artery: null,
   arteryHover: null,
   territoryHover: null,
@@ -62,7 +79,10 @@ export const useBrainStore = create<BrainState>((set) => ({
   cortexHidden: { L: false, R: false },
   labels: true,
   cursor: null,
-  setLayer: (layer) => set({ layer, selected: null, hovered: null, artery: null, arteryHover: null }),
+  setLayer: (layer) => set({ layer, selected: null, hovered: null, artery: null, arteryHover: null, stroke: null }),
+  setStroke: (stroke) => set({ stroke }),
+  setStrokeTime: (strokeTime) => set({ strokeTime }),
+  setImaging: (imaging) => set({ imaging }),
   selectArtery: (artery) => set({ artery }),
   hoverArtery: (arteryHover) => set({ arteryHover }),
   hoverTerritory: (territoryHover) => set({ territoryHover }),

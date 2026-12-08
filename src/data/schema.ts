@@ -87,3 +87,69 @@ export const VesselsSchema = z.object({
 
 export type Artery = z.infer<typeof ArteriesSchema>['arteries'][number]
 export type VesselPath = z.infer<typeof VesselsSchema>['paths'][number]
+
+const Part = z.enum(['face', 'arm', 'leg', 'trunk'])
+export const SignKind = z.enum(['motor', 'sensory', 'movement', 'visual', 'language', 'cognitive', 'eye', 'other'])
+
+export const ExtraSignSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  kind: SignKind,
+  /** contra / ipsi / both / toward (eyes toward the lesion) / none (not lateralised) */
+  side: z.enum(['contra', 'ipsi', 'both', 'toward', 'none']),
+  parts: z.array(Part),
+  because: z.string(),
+  /** Only from this time point on (a time id). */
+  from: z.string().optional(),
+  minVolumeMl: z.number().optional(),
+  bilateralOnly: z.boolean().optional(),
+})
+
+export const StrokesSchema = z.object({
+  groups: z.array(z.object({ id: z.string(), name: z.string() })),
+  times: z.array(z.object({ id: z.string(), label: z.string() })),
+  strokes: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      group: z.string(),
+      type: z.enum(['infarct', 'haemorrhage']),
+      sides: z.array(z.enum(['L', 'R', 'both'])),
+      culprit: z.string(),
+      summary: z.string(),
+      teaching: z.string(),
+      extraSigns: z.array(ExtraSignSchema),
+      verified: z.boolean(),
+    }),
+  ),
+})
+
+const Culprit = z.object({ path: z.number(), artery: z.string(), clotMni: z.tuple([z.number(), z.number(), z.number()]), downstream: z.array(z.string()) })
+
+export const LesionsSchema = z.object({
+  grid: z.object({ dims: z.tuple([z.number(), z.number(), z.number()]), originMni: z.tuple([z.number(), z.number(), z.number()]) }),
+  componentCode: z.record(z.string(), z.number()),
+  plicSplit: z.string(),
+  lesions: z.array(
+    z.object({
+      key: z.string(),
+      stroke: z.string(),
+      side: z.enum(['L', 'R', 'both']),
+      size: z.enum(['S', 'M', 'L']).nullable(),
+      volumeMl: z.record(z.string(), z.number()),
+      centroidMni: z.tuple([z.number(), z.number(), z.number()]),
+      coverage: z.record(z.string(), z.number()),
+      culprit: Culprit.nullable(),
+      runs: z.record(z.string(), z.tuple([z.number(), z.number()])),
+    }),
+  ),
+  custom: z.record(
+    z.string(),
+    z.object({ volumeMl: z.number(), coverage: z.record(z.string(), z.number()), centroidMni: z.tuple([z.number(), z.number(), z.number()]) }),
+  ),
+})
+
+export type Stroke = z.infer<typeof StrokesSchema>['strokes'][number]
+export type ExtraSign = z.infer<typeof ExtraSignSchema>
+export type Lesion = z.infer<typeof LesionsSchema>['lesions'][number]
+export type BodyPart = z.infer<typeof Part>

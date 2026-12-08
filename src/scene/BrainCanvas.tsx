@@ -9,6 +9,7 @@ import { CameraRig, FOV, HOME_POSITION } from './CameraRig'
 import { Labels } from './Labels'
 import { OrientationMarks } from './OrientationMarks'
 import { SlicePlane } from './SlicePlane'
+import { StrokeScene } from './StrokeScene'
 import { Territories } from './Territories'
 import { VesselLabels } from './VesselLabels'
 import { Vessels } from './Vessels'
@@ -63,6 +64,7 @@ export function BrainCanvas() {
           <BrainModel />
           <Vessels />
           <Territories />
+          <StrokeScene />
           <SlicePlane />
           <Labels />
           <OrientationMarks />
