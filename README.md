@@ -48,11 +48,29 @@ npm run dev
   are irregular ovoids of the chosen volume in brain tissue.
 - **Deficits are computed** from the fraction of each structure the lesion destroys, using
   standard localisation rules (`src/stroke/deficits.ts`), and shown on a body map with the reason
-  for every sign. A few signs that need structures not yet modelled (fibre tracts, gaze centres,
-  the optic radiation) come from the syndrome's definition and are marked as such.
+  for every sign. Since M4, weakness, numbness, ataxia and hemianopia come from the fibre tracts
+  the lesion cuts. The few signs that still need structures not modelled (vertical gaze centres,
+  late pain, raised pressure) come from the syndrome's definition and are marked as such.
 - **Simulated DWI and CT** on the template brain with a time slider from onset to 3 months: DWI
   bright within the hour, CT normal for hours then dark; blood bright on CT at once, fading over
   weeks.
+
+## Fibre tracts (M4)
+
+- **Six pathways** from the HCP-1065 population tractography atlas (Yeh 2022): corticospinal and
+  corticobulbar, thalamocortical sensory radiation, corticopontine and dentatorubrothalamic (the
+  cerebro-cerebellar loop), optic radiation, anterior thalamic radiation. Tracts layer: click a
+  bundle or a row; colour by body part, by pathway, or by direction (red left–right, green
+  front–back, blue up–down); the MRI slice shows which bundle dominates each voxel.
+- **Somatotopy from the data**: motor and sensory streamlines are split face / arm / leg by where
+  they end on the cortex. In the posterior limb they then fall in the textbook order without
+  being told to: face (y −10), arm (−13), leg (−14), sensory radiation (−19), optic radiation (−25).
+- **Strokes cut fibres**: every lesion records the fraction of each bundle's streamlines it cuts;
+  in 3D the cut ones light up (Stroke layer, Fibres on). Which parts are weak or numb follows from
+  which fibres are cut. An ACA occlusion cuts the leg fibres at the medial cortex and spares the
+  face; a pure motor lacune misses the sensory radiation behind it.
+- The pure motor and ataxic hemiparesis lacunes are placed by a search for the spot whose cut
+  matches the syndrome, found on the left and mirrored to the right.
 
 ## Rebuilding the meshes
 
@@ -60,7 +78,7 @@ npm run dev
 python3 -m venv .venv && .venv/bin/pip install nibabel scikit-image scipy numpy trimesh fast-simplification matplotlib
 tools/atlas/fetch_atlases.sh       # downloads the atlases into tools/atlas/raw (git-ignored)
 .venv/bin/pip install antspyx skan # for the arteries
-npm run atlas                      # meshes, MRI and label volumes, registration, arteries and territories
+npm run atlas                      # meshes, MRI and label volumes, registration, arteries, territories, tracts, lesions
 .venv/bin/python tools/atlas/qc_slices.py   # outlines over the MRI, for checking by eye
 ```
 
@@ -74,10 +92,14 @@ npm run atlas                      # meshes, MRI and label volumes, registration
 | Internal capsule | Derived here from the above (see `tools/atlas/build_meshes.py`) | — |
 | Arteries | Statistical atlas of cerebral arteries (Mouches & Forkert, *Scientific Data* 2019) | CC0 |
 | Arterial territories | Digital 3D Brain MRI Arterial Territories Atlas (Liu et al., *Scientific Data* 2023) | CC BY-SA 4.0 |
+| Fibre tracts | HCP-1065 population-averaged tractography atlas (Yeh, *Nature Communications* 2022), derived from Human Connectome Project data (WU-Minn HCP Consortium) | CC BY-SA 4.0 |
 
 The territory meshes and `public/volumes/territories.bin` are adapted from the Liu et al. atlas
 and are shared under the same CC BY-SA 4.0 licence. Both arterial atlases were moved from
 MNI152NLin6Asym into 2009c with TemplateFlow's ANTs transform (`tools/atlas/register_nlin6.py`).
+`public/tracts/streamlines.bin` and `public/volumes/tracts.bin` are adapted from the HCP-1065
+atlas and shared under CC BY-SA 4.0; the HCP data use terms ask that the WU-Minn HCP Consortium
+be acknowledged.
 
 ICBM 2009c: Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal
 Neurological Institute, McGill University.

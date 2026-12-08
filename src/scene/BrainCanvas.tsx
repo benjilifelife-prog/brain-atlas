@@ -11,6 +11,7 @@ import { OrientationMarks } from './OrientationMarks'
 import { SlicePlane } from './SlicePlane'
 import { StrokeScene } from './StrokeScene'
 import { Territories } from './Territories'
+import { Tracts } from './Tracts'
 import { VesselLabels } from './VesselLabels'
 import { Vessels } from './Vessels'
 
@@ -39,9 +40,10 @@ function Lighting() {
 }
 
 export function BrainCanvas() {
-  const hovering = useBrainStore((s) => s.hovered !== null || s.arteryHover !== null)
+  const hovering = useBrainStore((s) => s.hovered !== null || s.arteryHover !== null || s.pathwayHover !== null)
   const select = useBrainStore((s) => s.select)
   const selectArtery = useBrainStore((s) => s.selectArtery)
+  const selectPathway = useBrainStore((s) => s.selectPathway)
   return (
     <div className={hovering ? 'brain-canvas is-hovering' : 'brain-canvas'}>
       <Canvas
@@ -55,6 +57,7 @@ export function BrainCanvas() {
         onPointerMissed={() => {
           select(null)
           selectArtery(null)
+          selectPathway(null)
         }}
       >
         <color attach="background" args={[BACKGROUND]} />
@@ -65,6 +68,7 @@ export function BrainCanvas() {
           <Vessels />
           <Territories />
           <StrokeScene />
+          <Tracts />
           <SlicePlane />
           <Labels />
           <OrientationMarks />

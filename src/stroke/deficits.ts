@@ -6,9 +6,14 @@ import type { BodyPart, ExtraSign } from '../data/schema'
  * The input is the fraction of each region the lesion covers (computed from the atlas
  * by tools/atlas/build_lesions.py); the rules below are standard clinical localisation.
  * Nothing here is keyed to a syndrome's name, so a custom occlusion gets the same
- * treatment as a textbook case. Signs that depend on structures not yet modelled
- * (fibre tracts, gaze centres, the optic radiation) come from the syndrome's own
- * `extraSigns` and say so.
+ * treatment as a textbook case.
+ *
+ * Fibre pathways (HCP-1065 tractography, tools/atlas/build_tracts.py) come in as
+ * `fib-<bundle>-<side>`: the fraction of the bundle's streamlines the lesion cuts. The
+ * motor and sensory bundles are split by where their streamlines end on the cortex
+ * (face, arm, leg), so which body parts are weak follows from where the lesion sits.
+ * Signs that depend on structures still not modelled (the vertical gaze centres, pain
+ * pathways over time, raised pressure) come from the syndrome's own `extraSigns` and say so.
  *
  * The patient is assumed right-handed with language in the left hemisphere.
  */
@@ -55,10 +60,14 @@ const pct = (f: number) => `${Math.round(f * 100)}%`
 
 /** Thresholds are fractions of the region. Capsule fibres are packed densely, so small fractions matter. */
 export const T = {
-  plicFront: 0.05,
-  plicBack: 0.08,
-  plicWhole: 0.05,
-  genu: 0.08,
+  /** Fraction of a motor bundle's streamlines cut for weakness of that part. */
+  motor: 0.15,
+  /** At or above this the part is plainly weak; below it the weakness is mild. */
+  severe: 0.6,
+  sensory: 0.2,
+  /** Cerebro-cerebellar loop (corticopontine or dentatorubrothalamic) for ataxia. */
+  loop: 0.2,
+  optic: 0.2,
   alic: 0.15,
   vpThalamus: 0.1,
   daThalamus: 0.1,
@@ -81,45 +90,89 @@ export function computeDeficits(input: DeficitInput): DeficitResult {
     const body = other(h)
     const sideWord = h === 'L' ? 'left' : 'right'
 
-    // --- internal capsule
-    const front = c(`plic-front-${h}`)
-    const back = c(`plic-back-${h}`)
-    const plic = c(`internal-capsule-posterior-limb-${h}`)
-    if (front >= T.plicFront || back >= T.plicBack || plic >= T.plicWhole) {
-      const [region, fraction] = front >= back ? ['front of the posterior limb', front] : ['back of the posterior limb', back]
+    // --- fibre pathways
+    const PARTS = ['face', 'arm', 'leg'] as const
+    const mot = Object.fromEntries(PARTS.map((p) => [p, c(`fib-motor-${p}-${h}`)])) as Record<(typeof PARTS)[number], number>
+    const sen = Object.fromEntries(PARTS.map((p) => [p, c(`fib-sensory-${p}-${h}`)])) as Record<(typeof PARTS)[number], number>
+    const listParts = (ps: string[]) => (ps.length <= 1 ? ps.join('') : `${ps.slice(0, -1).join(', ')} and ${ps[ps.length - 1]}`)
+    const cutList = (f: Record<string, number>, ps: readonly string[]) => ps.map((p) => `${p} ${pct(f[p])}`).join(', ')
+
+    const limbs = (['arm', 'leg'] as const).filter((p) => mot[p] >= T.motor)
+    if (limbs.length) {
+      const severe = limbs.filter((p) => mot[p] >= T.severe)
+      const mild = limbs.filter((p) => mot[p] < T.severe)
+      const text = !severe.length
+        ? `Mild weakness of the ${listParts(mild)}${mild.includes('arm') ? ': a clumsy hand, poor at fine movements' : ''}`
+        : mild.length
+          ? `Weakness of the ${listParts(severe)}, milder in the ${listParts(mild)}`
+          : `Weakness of the ${listParts(severe)}`
+      const worst = Math.max(...limbs.map((p) => mot[p]))
       add({
         id: `weak-${h}`,
-        text: 'Weakness of the face, arm and leg',
+        text,
         kind: 'motor',
         bodySide: body,
-        parts: ['face', 'arm', 'leg'],
-        because: `Corticospinal and corticobulbar fibres packed in the ${sideWord} internal capsule: ${pct(fraction)} of the ${region} destroyed.`,
-        evidence: { region: `internal-capsule-posterior-limb-${h}`, fraction },
+        parts: [...limbs],
+        because: `Corticospinal fibres cut in the ${sideWord} hemisphere, by where they start on the motor cortex: ${cutList(mot, ['arm', 'leg'])}.`,
+        evidence: { region: `fib-motor-${limbs.find((p) => mot[p] === worst)}-${h}`, fraction: worst },
       })
     }
-    if (back >= T.plicBack) {
+    if (mot.face >= T.motor) {
       add({
-        id: `numb-capsule-${h}`,
-        text: 'Numbness of the face, arm and leg',
-        kind: 'sensory',
-        bodySide: body,
-        parts: ['face', 'arm', 'leg'],
-        because: `Thalamocortical sensory radiation in the back of the ${sideWord} posterior limb: ${pct(back)} destroyed.`,
-        evidence: { region: `internal-capsule-posterior-limb-${h}`, fraction: back },
-      })
-    }
-    const genu = c(`internal-capsule-genu-${h}`)
-    if (genu >= T.genu) {
-      add({
-        id: `genu-${h}`,
+        id: `face-${h}`,
         text: 'Weakness of the lower face and tongue; slurred speech (dysarthria)',
         kind: 'motor',
         bodySide: body,
         parts: ['face'],
-        because: `Corticobulbar fibres to the face and tongue at the ${sideWord} genu: ${pct(genu)} destroyed.`,
-        evidence: { region: `internal-capsule-genu-${h}`, fraction: genu },
+        because: `Corticobulbar fibres from the face area of the ${sideWord} motor cortex: ${pct(mot.face)} cut. The upper face is spared because it gets fibres from both hemispheres.`,
+        evidence: { region: `fib-motor-face-${h}`, fraction: mot.face },
       })
     }
+    const numb = PARTS.filter((p) => sen[p] >= T.sensory)
+    if (numb.length && c(`thalamus-ventroposterior-${h}`) < T.vpThalamus) {
+      const worst = Math.max(...numb.map((p) => sen[p]))
+      add({
+        id: `numb-radiation-${h}`,
+        text: `Numbness of the ${listParts([...numb])}`,
+        kind: 'sensory',
+        bodySide: body,
+        parts: [...numb],
+        because: `Thalamocortical sensory radiation cut on its way to the ${sideWord} sensory cortex: ${cutList(sen, numb)}.`,
+        evidence: { region: `fib-sensory-${numb.find((p) => sen[p] === worst)}-${h}`, fraction: worst },
+      })
+    }
+    const pontine = c(`fib-pontine-${h}`)
+    const dentate = c(`fib-dentate-${h}`)
+    const loop = Math.max(pontine, dentate)
+    const limbWeak = Math.max(mot.arm, mot.leg)
+    const numbest = Math.max(sen.face, sen.arm, sen.leg)
+    // Ataxia can only be seen in a limb strong enough to move, and is not called cerebellar
+    // when numbness dominates (lost position sense gives its own, sensory, ataxia).
+    if (loop >= T.loop && limbWeak < T.severe && numbest <= loop) {
+      const which = pontine >= dentate ? 'corticopontine fibres (cortex to cerebellum)' : 'dentatorubrothalamic fibres (cerebellum to thalamus)'
+      add({
+        id: `ataxia-${h}`,
+        text: limbWeak >= T.motor ? 'Ataxia: clumsy, poorly aimed movements of the arm and leg, more than the weakness explains' : 'Ataxia: clumsy, poorly aimed movements of the arm and leg',
+        kind: 'movement',
+        bodySide: body,
+        parts: ['arm', 'leg'],
+        because: `The cerebro-cerebellar loop is cut on the ${sideWord}: ${pct(loop)} of the ${which}.`,
+        evidence: { region: `fib-${pontine >= dentate ? 'pontine' : 'dentate'}-${h}`, fraction: loop },
+      })
+    }
+    const optic = c(`fib-optic-${h}`)
+    if (optic >= T.optic && c(`cortex-pca-${h}`) < T.cortex) {
+      add({
+        id: `hemianopia-or-${h}`,
+        text: 'Loss of the opposite half of the visual field (homonymous hemianopia)',
+        kind: 'visual',
+        bodySide: body,
+        parts: [],
+        because: `Optic radiation from the ${sideWord} lateral geniculate nucleus to the visual cortex: ${pct(optic)} cut.`,
+        evidence: { region: `fib-optic-${h}`, fraction: optic },
+      })
+    }
+
     const alic = c(`internal-capsule-anterior-limb-${h}`)
     if (alic >= T.alic) {
       add({
@@ -275,21 +328,10 @@ export function computeDeficits(input: DeficitInput): DeficitResult {
         because: 'The frontal eye field, which turns the eyes to the other side, is lost.',
         evidence: { region: `cortex-mca-${h}`, fraction: mca },
       })
-      if (mca >= 0.6) {
-        add({
-          id: `hemianopia-mca-${h}`,
-          text: 'Loss of the opposite half of the visual field',
-          kind: 'visual',
-          bodySide: body,
-          parts: [],
-          because: 'The optic radiation runs through the deep middle cerebral territory.',
-          evidence: { region: `cortex-mca-${h}`, fraction: mca },
-        })
-      }
     }
     const aca = c(`cortex-aca-${h}`)
     if (aca >= T.cortex) {
-      add({
+      if (!signs.some((x) => x.id === `weak-${h}`)) add({
         id: `leg-${h}`,
         text: 'Weakness and numbness of the leg more than the arm',
         kind: 'motor',

@@ -129,7 +129,7 @@ const Culprit = z.object({ path: z.number(), artery: z.string(), clotMni: z.tupl
 export const LesionsSchema = z.object({
   grid: z.object({ dims: z.tuple([z.number(), z.number(), z.number()]), originMni: z.tuple([z.number(), z.number(), z.number()]) }),
   componentCode: z.record(z.string(), z.number()),
-  plicSplit: z.string(),
+  fibreCoverage: z.string(),
   lesions: z.array(
     z.object({
       key: z.string(),
@@ -153,3 +153,36 @@ export type Stroke = z.infer<typeof StrokesSchema>['strokes'][number]
 export type ExtraSign = z.infer<typeof ExtraSignSchema>
 export type Lesion = z.infer<typeof LesionsSchema>['lesions'][number]
 export type BodyPart = z.infer<typeof Part>
+
+export const TractsSchema = z.object({
+  source: z.object({ name: z.string(), url: z.string(), licence: z.string(), citation: z.string(), space: z.string() }),
+  somatotopy: z.object({ legMaxAbsX: z.number(), faceMinAbsX: z.number(), rule: z.string() }),
+  /** Bundle key ("motor-arm-L") -> code used in tracts.bin and the display index. */
+  codes: z.record(z.string(), z.number()),
+  counts: z.record(z.string(), z.number()),
+  display: z.object({ file: z.string(), perBundleMax: z.number(), index: z.array(z.tuple([z.number(), z.number(), z.number()])) }),
+  alignmentCheck: z.record(z.string(), z.record(z.string(), z.number())),
+})
+
+export const PathwaysSchema = z.object({
+  parts: z.array(z.object({ id: Part, name: z.string(), color: hex })),
+  groups: z.array(z.object({ id: z.string(), name: z.string() })),
+  pathways: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      abbr: z.string(),
+      group: z.string(),
+      color: hex,
+      somatotopic: z.boolean(),
+      /** Bundle names without the side ("motor-arm"). */
+      bundles: z.array(z.string()),
+      summary: z.string(),
+      somatotopy: z.string().optional(),
+      whenDamaged: z.string(),
+      verified: z.boolean(),
+    }),
+  ),
+})
+
+export type Pathway = z.infer<typeof PathwaysSchema>['pathways'][number]

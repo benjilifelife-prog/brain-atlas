@@ -13,6 +13,7 @@ const VIEWS: [ViewPreset, string][] = [
 const LAYERS: [Layer, string][] = [
   ['anatomy', 'Anatomy'],
   ['vessels', 'Blood supply'],
+  ['tracts', 'Tracts'],
   ['stroke', 'Stroke'],
 ]
 
@@ -39,6 +40,9 @@ export function Toolbar() {
   const layer = useBrainStore((s) => s.layer)
   const imaging = useBrainStore((s) => s.imaging)
   const strokeTime = useBrainStore((s) => s.strokeTime)
+  const tractColour = useBrainStore((s) => s.tractColour)
+  const fibres = useBrainStore((s) => s.fibres)
+  const { setTractColour, toggleFibres } = useBrainStore.getState()
   const { setImaging, setStrokeTime, setLayer, requestView, setSlice, setSlicePos, setCortex, toggleHemisphere, toggleLabels } = useBrainStore.getState()
 
   return (
@@ -54,8 +58,35 @@ export function Toolbar() {
         </div>
       </div>
 
+      {layer === 'tracts' && (
+        <div className="tool">
+          <span className="caps">Colour</span>
+          <div className="seg">
+            {(
+              [
+                ['somatotopy', 'Body part'],
+                ['pathway', 'Pathway'],
+                ['direction', 'Direction'],
+              ] as const
+            ).map(([m, label]) => (
+              <button key={m} type="button" aria-pressed={tractColour === m} className={tractColour === m ? 'is-on' : ''} onClick={() => setTractColour(m)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {layer === 'stroke' && (
         <>
+          <div className="tool">
+            <span className="caps">Fibres</span>
+            <div className="seg">
+              <button type="button" aria-pressed={fibres} className={fibres ? 'is-on' : ''} onClick={toggleFibres} title="Show the fibre tracts, with the ones the lesion cuts marked">
+                {fibres ? 'On' : 'Off'}
+              </button>
+            </div>
+          </div>
           <div className="tool">
             <span className="caps">Imaging</span>
             <div className="seg">

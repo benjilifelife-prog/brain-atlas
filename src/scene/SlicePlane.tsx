@@ -14,6 +14,7 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { meshMeta, mniToScene, parseMeshName, sceneToMni, structureById } from '../data/atlas'
 import { arterySides, familyById, territoryKeys, vessels } from '../data/vessels'
 import { timeIds } from '../data/strokes'
+import { keyByCode, parseBundleKey, partById, partOf, pathwayOfBundle, type TractColour } from '../data/tracts'
 import { sameSelection, useBrainStore, type Selection } from '../state/useBrainStore'
 import { looks } from '../stroke/imaging'
 import { useLesionTexture } from '../stroke/useLesionTexture'
@@ -24,6 +25,40 @@ const { dims, originMni, labels } = meshMeta.volume
 /** Label volumes kept on the CPU too, so the slice can say what is under the pointer. */
 let labelData: Uint8Array | null = null
 let territoryData: Uint8Array | null = null
+let tractData: Uint8Array | null = null
+
+/** The fibre pathway with the most streamlines through the voxel under an MNI point. */
+export function tractAt(mni: readonly number[]): Selection | null {
+  if (!tractData) return null
+  const [i, j, k] = mni.map((v, a) => Math.round(v - originMni[a]))
+  if (i < 0 || j < 0 || k < 0 || i >= dims[0] || j >= dims[1] || k >= dims[2]) return null
+  const n = tractData[i + dims[0] * (j + dims[1] * k)]
+  if (!n) return null
+  const { bundle, side } = parseBundleKey(keyByCode[n])
+  const p = pathwayOfBundle.get(bundle)
+  return p ? { id: p.id, side } : null
+}
+
+/** Bundle code -> colour (by body part or by pathway); alpha marks the selected pathway. */
+function makeTractPalette(mode: TractColour, active: Selection | null): DataTexture {
+  const px = new Uint8Array(256 * 4)
+  const c = new Color()
+  keyByCode.forEach((key, code) => {
+    if (!key) return
+    const { bundle, side } = parseBundleKey(key)
+    const pw = pathwayOfBundle.get(bundle)
+    const part = partOf(bundle)
+    c.set(mode === 'somatotopy' && part ? partById.get(part)!.color : (pw?.color ?? '#ffffff'))
+    const o = code * 4
+    px[o] = c.r * 255
+    px[o + 1] = c.g * 255
+    px[o + 2] = c.b * 255
+    px[o + 3] = !active || (active.id === pw?.id && (!active.side || active.side === side)) ? 255 : 0
+  })
+  const tex = new DataTexture(px, 256, 1, RGBAFormat)
+  tex.needsUpdate = true
+  return tex
+}
 
 /**
  * Clicking a territory on the slice selects the artery that owns it. The thalamic
@@ -168,6 +203,19 @@ export function SlicePlane() {
       .catch((err) => console.error('[brain-atlas] imaging volume', err))
   }, [slice, inStroke, imaging, modalityTex])
   const [territoryTex, setTerritoryTex] = useState<Data3DTexture | null>(null)
+  const [tractTex, setTractTex] = useState<Data3DTexture | null>(null)
+  const tractColour = useBrainStore((s) => s.tractColour)
+  const pathway = useBrainStore((s) => s.pathway)
+
+  useEffect(() => {
+    if (slice === 'off' || layer !== 'tracts' || tractTex) return
+    loadVolume('tracts')
+      .then((t) => {
+        tractData = t.image.data as Uint8Array
+        setTractTex(t)
+      })
+      .catch((err) => console.error('[brain-atlas] tract volume', err))
+  }, [slice, layer, tractTex])
 
   useEffect(() => {
     if (slice === 'off' || layer !== 'vessels' || territoryTex) return
@@ -194,10 +242,16 @@ export function SlicePlane() {
   }, [slice, textures])
 
   const showTerritories = layer === 'vessels' && territoryTex !== null
+  const showTracts = layer === 'tracts' && tractTex !== null
   const activeTerritories = useMemo(() => (artery ? territoryKeys(artery.id, artery.side) : null), [artery])
   const palette = useMemo(
-    () => (showTerritories ? makeTerritoryPalette(activeTerritories) : makePalette(selectedId)),
-    [showTerritories, activeTerritories, selectedId],
+    () =>
+      showTracts
+        ? makeTractPalette(tractColour, pathway)
+        : showTerritories
+          ? makeTerritoryPalette(activeTerritories)
+          : makePalette(selectedId),
+    [showTracts, tractColour, pathway, showTerritories, activeTerritories, selectedId],
   )
   const material = useMemo(() => {
     if (!textures) return null
@@ -227,9 +281,9 @@ export function SlicePlane() {
   useEffect(() => {
     if (!material || !textures) return
     material.uniforms.uPalette.value = palette
-    material.uniforms.uLabels.value = showTerritories ? territoryTex : textures.labels
+    material.uniforms.uLabels.value = showTracts ? tractTex : showTerritories ? territoryTex : textures.labels
     // Territories cover the whole slice, so they are tinted more lightly than the small nuclei.
-    material.uniforms.uOverlay.value = overlay ? (showTerritories ? 0.62 : 1) : 0
+    material.uniforms.uOverlay.value = overlay ? (showTerritories ? 0.62 : showTracts ? 0.85 : 1) : 0
 
     // Stroke layer: simulated scan underneath, lesion at the chosen time, no anatomy colours on a scan.
     const scan = inStroke && imaging !== 't1' ? modalityTex[imaging] : undefined
@@ -244,7 +298,7 @@ export function SlicePlane() {
     set('uInf', l.infarct)
     set('uBlood', l.blood)
     set('uIvh', l.ivh)
-  }, [material, palette, overlay, showTerritories, territoryTex, textures, inStroke, imaging, modalityTex, lesionTex, strokeTime])
+  }, [material, palette, overlay, showTerritories, territoryTex, showTracts, tractTex, textures, inStroke, imaging, modalityTex, lesionTex, strokeTime])
 
   if (slice === 'off' || !material) return null
 
@@ -285,6 +339,11 @@ export function SlicePlane() {
           if (t !== st.territoryHover) st.hoverTerritory(t)
           return
         }
+        if (st.layer === 'tracts') {
+          const t = tractAt(mni)
+          if (!sameSelection(st.pathwayHover, t)) st.hoverPathway(t)
+          return
+        }
         const hit = labelAt(mni)
         if (!sameSelection(st.hovered, hit)) st.hover(hit)
       }}
@@ -293,6 +352,7 @@ export function SlicePlane() {
         st.setCursor(null)
         st.hover(null)
         st.hoverTerritory(null)
+        st.hoverPathway(null)
       }}
       onClick={(e: ThreeEvent<MouseEvent>) => {
         e.stopPropagation()
@@ -307,6 +367,11 @@ export function SlicePlane() {
             owner = { id, side: arterySides(id)[0] === null ? null : t.endsWith('-L') ? 'L' : 'R' }
           }
           st.selectArtery(owner && !sameSelection(st.artery, owner) ? owner : null)
+          return
+        }
+        if (st.layer === 'tracts') {
+          const t = tractAt(mni)
+          st.selectPathway(t && !sameSelection(st.pathway, t) ? t : null)
           return
         }
         const hit = labelAt(mni)

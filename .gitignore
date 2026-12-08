@@ -6,3 +6,4 @@ dist
 # Downloaded atlases and scratch QC output: rebuilt by tools/atlas/fetch_atlases.sh
 tools/atlas/raw/
 tools/atlas/out/
+*.tsbuildinfo

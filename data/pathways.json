@@ -1,0 +1,88 @@
+{
+  "parts": [
+    { "id": "face", "name": "Face", "color": "#f2c14e" },
+    { "id": "arm", "name": "Arm and hand", "color": "#f08a4b" },
+    { "id": "leg", "name": "Leg", "color": "#d9534f" }
+  ],
+  "groups": [
+    { "id": "projection", "name": "Through the internal capsule" },
+    { "id": "loop", "name": "Cerebro-cerebellar loop" },
+    { "id": "other", "name": "Other radiations" }
+  ],
+  "pathways": [
+    {
+      "id": "motor",
+      "name": "Corticospinal and corticobulbar tracts",
+      "abbr": "CST",
+      "group": "projection",
+      "color": "#e0574f",
+      "somatotopic": true,
+      "bundles": ["motor-face", "motor-arm", "motor-leg"],
+      "summary": "The voluntary motor pathway. Axons of the motor cortex funnel through the corona radiata into the posterior limb of the internal capsule, then run down the cerebral peduncle and pons; corticobulbar fibres stop at the cranial nerve nuclei (face, tongue, throat), corticospinal fibres cross at the lower medulla and descend to the spinal cord.",
+      "somatotopy": "On the cortex the leg is on the medial surface, the arm and hand on the convexity, the face low and lateral. In the posterior limb the order becomes front to back: face, arm, leg. Here that order emerges from the streamlines themselves, grouped by where each ends on the cortex.",
+      "whenDamaged": "Weakness of the opposite side. Because the fibres for the whole half body are packed into a few millimetres of the posterior limb, a lacune there can paralyse face, arm and leg together (pure motor stroke); a cortical stroke usually spares one part.",
+      "verified": false
+    },
+    {
+      "id": "sensory",
+      "name": "Thalamocortical sensory radiation",
+      "abbr": "STR",
+      "group": "projection",
+      "color": "#4da3ff",
+      "somatotopic": true,
+      "bundles": ["sensory-face", "sensory-arm", "sensory-leg"],
+      "summary": "The last relay of touch, position sense, pain and temperature. The medial lemniscus and spinothalamic tract end in the ventral posterior thalamus (VPM for the face, VPL for the body); from there the radiation runs through the back of the posterior limb to the postcentral gyrus.",
+      "somatotopy": "Lies behind the motor fibres in the posterior limb, which is why a small capsular lacune can be purely motor. In the population atlas most sensory streamlines reach the medial (leg) cortex; face and hand fibres are under-represented, a known limit of tractography.",
+      "whenDamaged": "Numbness of the opposite face, arm and leg. Damage in the thalamus itself can later give central post-stroke pain (Dejerine–Roussy).",
+      "verified": false
+    },
+    {
+      "id": "pontine",
+      "name": "Corticopontine tracts",
+      "abbr": "CPT",
+      "group": "loop",
+      "color": "#46a758",
+      "somatotopic": false,
+      "bundles": ["pontine"],
+      "summary": "Frontal and parietal cortex to the pontine nuclei, which relay to the opposite cerebellar hemisphere: the cortex telling the cerebellum what movement is planned. The frontopontine fibres run in the anterior limb and genu, the parietopontine fibres behind the corticospinal tract.",
+      "whenDamaged": "Ataxia of the opposite limbs, usually mixed with some weakness because the fibres run alongside the corticospinal tract (ataxic hemiparesis).",
+      "verified": false
+    },
+    {
+      "id": "dentate",
+      "name": "Dentatorubrothalamic tract",
+      "abbr": "DRTT",
+      "group": "loop",
+      "color": "#8fd16a",
+      "somatotopic": false,
+      "bundles": ["dentate"],
+      "summary": "Output of the cerebellum: from the dentate nucleus through the superior cerebellar peduncle, across the midline in the midbrain, past and through the red nucleus to the motor thalamus (ventral lateral and ventral anterior nuclei), which projects on to the motor cortex. Closes the loop the corticopontine tracts open.",
+      "whenDamaged": "Ataxia and tremor of the limbs on the side opposite the thalamus (the same side as the cerebellum it came from). A small number of fibres do not cross; the app treats the tract as crossed.",
+      "verified": false
+    },
+    {
+      "id": "optic",
+      "name": "Optic radiation",
+      "abbr": "OR",
+      "group": "other",
+      "color": "#b48cf2",
+      "somatotopic": false,
+      "bundles": ["optic"],
+      "summary": "From the lateral geniculate nucleus of the thalamus, through the retrolenticular part of the internal capsule, around the temporal horn (Meyer's loop) and along the lateral ventricle to the visual cortex of the occipital lobe.",
+      "whenDamaged": "Loss of the opposite half of the visual field in both eyes (homonymous hemianopia). It is the third sign of the anterior choroidal syndrome and part of a large middle or posterior cerebral stroke.",
+      "verified": false
+    },
+    {
+      "id": "frontal",
+      "name": "Anterior thalamic radiation",
+      "abbr": "ATR",
+      "group": "other",
+      "color": "#d7a6c9",
+      "somatotopic": false,
+      "bundles": ["frontal"],
+      "summary": "Mediodorsal and anterior thalamus to the prefrontal and cingulate cortex, through the anterior limb of the internal capsule.",
+      "whenDamaged": "Apathy, slowed thinking and poor memory: part of why tuberothalamic, caudate and anterior-limb strokes look cognitive rather than motor. Shown for orientation; the app's deficit rules for these strokes use the nuclei, not this tract.",
+      "verified": false
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { meshMeta, structureById } from '../data/atlas'
+import { pathwayById } from '../data/tracts'
 import { arteryById, familyById } from '../data/vessels'
 import { useBrainStore } from '../state/useBrainStore'
 
@@ -13,6 +14,8 @@ export function StatusBar() {
   const arteryHover = useBrainStore((s) => s.arteryHover)
   const territoryHover = useBrainStore((s) => s.territoryHover)
   const layer = useBrainStore((s) => s.layer)
+  const pathwayHover = useBrainStore((s) => s.pathwayHover)
+  const pw = pathwayHover ? pathwayById.get(pathwayHover.id) : undefined
   const art = arteryHover ? arteryById.get(arteryHover.id) : undefined
   const fam = territoryHover ? familyById.get(territoryHover.replace(/-[LR]$/, '')) : undefined
   const slice = useBrainStore((s) => s.slice)
@@ -32,7 +35,11 @@ export function StatusBar() {
           mm
         </span>
         <span>
-          {art ? (
+          {pw ? (
+            <>
+              <strong>{pw.abbr}</strong> {pw.name} ({pathwayHover!.side})
+            </>
+          ) : art ? (
             <>
               <strong>{art.abbr}</strong> {art.name}
               {arteryHover?.side ? ` (${arteryHover.side})` : ''}
@@ -93,6 +100,11 @@ export function StatusBar() {
               <strong>Territories:</strong> Digital 3D Brain MRI Arterial Territories Atlas, from 1,298 stroke patients (Liu
               et al., <em>Sci Data</em> 2023), CC BY-SA 4.0. Both arterial atlases were moved from MNI152NLin6Asym to 2009c
               with TemplateFlow's ANTs transform.
+            </li>
+            <li>
+              <strong>Fibre tracts:</strong> HCP-1065 population-averaged tractography atlas (Yeh, <em>Nat Commun</em> 2022),
+              CC BY-SA 4.0, derived from Human Connectome Project data (WU-Minn HCP Consortium). Body-part split by each
+              streamline's cortical end; done here.
             </li>
             <li>
               <strong>Colours:</strong> after the FreeSurfer colour look-up table.

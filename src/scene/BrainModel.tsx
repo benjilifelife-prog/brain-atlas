@@ -130,7 +130,9 @@ function DeepPart({ part, clip }: { part: Part; clip: Plane[] }) {
           : st.stroke
             ? 'ghost'
             : 'ghost-strong'
-        : null,
+        : st.layer === 'tracts'
+          ? 'ghost-strong'
+          : null,
   )
   const hover = useBrainStore((st) => st.hover)
   const select = useBrainStore((st) => st.select)
@@ -196,7 +198,7 @@ function CortexHalf({ part, clip }: { part: Part; clip: Plane[] }) {
   const hidden = useBrainStore((s) => (part.side ? s.cortexHidden[part.side] : false))
   const selected = useBrainStore((s) => s.selected?.id === 'cortex')
   const focusing = useBrainStore(
-    (s) => (s.selected !== null && s.selected.id !== 'cortex') || s.artery !== null || (s.layer === 'stroke' && s.stroke !== null),
+    (s) => (s.selected !== null && s.selected.id !== 'cortex') || s.artery !== null || (s.layer === 'stroke' && s.stroke !== null) || s.layer === 'tracts',
   )
   const glass = useMemo(makeGlassCortex, [])
   // Close up, the cortex would fill the screen: thin it to a faint outline while a deep structure is in focus.

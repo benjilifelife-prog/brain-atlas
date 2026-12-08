@@ -60,16 +60,7 @@
       "culprit": "lls",
       "summary": "Weakness, usually worse in the leg, together with clumsiness out of proportion to the weakness on the same side. A lacune high in the posterior limb or the corona radiata above it cuts both corticospinal fibres and the corticopontine fibres that feed the cerebellum.",
       "teaching": "The ataxia is not cerebellar damage: the cerebellum has lost its input from the cortex. The same syndrome comes from the pons.",
-      "extraSigns": [
-        {
-          "id": "ataxia",
-          "text": "Ataxia of the weak arm and leg, more than the weakness explains",
-          "kind": "movement",
-          "side": "contra",
-          "parts": ["arm", "leg"],
-          "because": "Corticopontocerebellar fibres running beside the corticospinal tract; these fibre tracts are added in M4, so this sign comes from the syndrome's definition."
-        }
-      ],
+      "extraSigns": [],
       "verified": false
     },
     {
@@ -81,16 +72,7 @@
       "culprit": "lls",
       "summary": "Slurred speech and a clumsy, slightly weak hand, often with weakness of the lower face. The lacune lies at the genu of the internal capsule, where the corticobulbar fibres to the face and tongue bend round.",
       "teaching": "The mildest lacunar syndrome, and the one most often missed. It is also classically pontine.",
-      "extraSigns": [
-        {
-          "id": "clumsy-hand",
-          "text": "Clumsy hand: poor fine movements and handwriting",
-          "kind": "movement",
-          "side": "contra",
-          "parts": ["arm"],
-          "because": "Partial damage to hand corticospinal and corticopontine fibres at the genu; tracts are added in M4, so this sign comes from the syndrome's definition."
-        }
-      ],
+      "extraSigns": [],
       "verified": false
     },
     {
@@ -167,16 +149,7 @@
       "culprit": "achoroidal",
       "summary": "Infarction of the lower posterior limb of the internal capsule, the pallidum and the start of the optic radiation. The classic triad is weakness, numbness and loss of the opposite half of the visual field.",
       "teaching": "Sometimes the triad is incomplete; weakness alone can mimic a lenticulostriate lacune.",
-      "extraSigns": [
-        {
-          "id": "hemianopia-ach",
-          "text": "Loss of the opposite half of the visual field (homonymous hemianopia)",
-          "kind": "visual",
-          "side": "contra",
-          "parts": [],
-          "because": "Lateral geniculate body and the start of the optic radiation; not modelled as structures."
-        }
-      ],
+      "extraSigns": [],
       "verified": false
     },
     {

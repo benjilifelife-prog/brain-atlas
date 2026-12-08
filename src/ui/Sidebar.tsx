@@ -2,6 +2,7 @@ import { atlas, sidesOf, structuresInGroup } from '../data/atlas'
 import { sameSelection, useBrainStore } from '../state/useBrainStore'
 import { ArteryList } from './ArteryList'
 import { StrokeList } from './StrokeList'
+import { TractList } from './TractList'
 
 export function Sidebar() {
   const selected = useBrainStore((s) => s.selected)
@@ -18,6 +19,8 @@ export function Sidebar() {
       <div className="sidebar__scroll">
         {layer === 'vessels' ? (
           <ArteryList />
+        ) : layer === 'tracts' ? (
+          <TractList />
         ) : layer === 'stroke' ? (
           <StrokeList />
         ) : (

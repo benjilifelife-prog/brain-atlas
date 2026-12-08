@@ -45,7 +45,7 @@ function focalShift(distance: number, width: number, height: number, cardOpen: b
 
 function cardIsOpen(): boolean {
   const s = useBrainStore.getState()
-  return s.selected !== null || s.artery !== null || (s.layer === 'stroke' && s.stroke !== null)
+  return s.selected !== null || s.artery !== null || s.pathway !== null || (s.layer === 'stroke' && s.stroke !== null)
 }
 
 export function CameraRig() {
@@ -70,7 +70,7 @@ export function CameraRig() {
   }, [viewRequest, size])
 
   // The stroke card opens and closes without a selection: keep the picture clear of it.
-  const strokeOpen = useBrainStore((s) => s.layer === 'stroke' && s.stroke !== null)
+  const strokeOpen = useBrainStore((s) => (s.layer === 'stroke' && s.stroke !== null) || s.pathway !== null)
   useEffect(() => {
     const c = ref.current
     if (!c) return

@@ -4,7 +4,7 @@ import { meshMeta } from '../data/atlas'
 const BASE = import.meta.env.BASE_URL
 const { dims } = meshMeta.volume
 
-export type VolumeName = 't1' | 'labels' | 'territories' | 'ct' | 'dwi'
+export type VolumeName = 't1' | 'labels' | 'territories' | 'tracts' | 'ct' | 'dwi'
 const LINEAR: VolumeName[] = ['t1', 'ct', 'dwi']
 
 export function makeVolumeTexture(data: Uint8Array, linear: boolean): Data3DTexture {

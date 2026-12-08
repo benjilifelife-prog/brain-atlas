@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "atlas": ".venv/bin/python tools/atlas/build_meshes.py && .venv/bin/python tools/atlas/register_nlin6.py && .venv/bin/python tools/atlas/build_vessels.py && .venv/bin/python tools/atlas/build_lesions.py"
+    "atlas": ".venv/bin/python tools/atlas/build_meshes.py && .venv/bin/python tools/atlas/register_nlin6.py && .venv/bin/python tools/atlas/build_vessels.py && .venv/bin/python tools/atlas/build_tracts.py && .venv/bin/python tools/atlas/build_lesions.py"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

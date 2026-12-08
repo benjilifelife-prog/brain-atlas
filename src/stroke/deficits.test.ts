@@ -22,11 +22,13 @@ const ids = (s: Sign[]) => s.map((x) => x.id.replace(/-[LR]$/, ''))
 const kinds = (s: Sign[]) => new Set(s.map((x) => x.kind))
 
 describe('every syndrome produces its textbook picture from the lesion alone', () => {
-  it('pure motor: weakness of the opposite side, nothing else', () => {
+  it('pure motor: face, arm and leg weak on the opposite side, nothing else', () => {
     for (const side of ['L', 'R'] as const) {
       const r = signsFor('pure-motor', side)
-      expect(ids(r.signs)).toEqual(['weak'])
-      expect(r.signs[0].bodySide).toBe(side === 'L' ? 'R' : 'L')
+      expect(kinds(r.signs)).toEqual(new Set(['motor']))
+      expect(ids(r.signs)).toEqual(expect.arrayContaining(['weak', 'face']))
+      expect(r.signs.find((s) => s.id.startsWith('weak'))!.parts).toEqual(['arm', 'leg'])
+      for (const s of r.signs) expect(s.bodySide).toBe(side === 'L' ? 'R' : 'L')
       expect(r.noCorticalSigns).toBe(true)
     }
   })
@@ -40,11 +42,21 @@ describe('every syndrome produces its textbook picture from the lesion alone', (
     expect(kinds(r.signs).has('motor') && kinds(r.signs).has('sensory')).toBe(true)
     expect(new Set(r.signs.filter((s) => s.bodySide).map((s) => s.bodySide))).toEqual(new Set(['L']))
   })
-  it('ataxic hemiparesis: weakness plus ataxia', () => {
-    expect(ids(signsFor('ataxic-hemiparesis', 'L').signs)).toEqual(expect.arrayContaining(['weak', 'ataxia']))
+  it('ataxic hemiparesis: mild weakness plus ataxia, both sides, from the fibres cut', () => {
+    for (const side of ['L', 'R'] as const) {
+      const r = signsFor('ataxic-hemiparesis', side)
+      expect(ids(r.signs)).toEqual(expect.arrayContaining(['weak', 'ataxia']))
+      expect(r.signs.find((s) => s.id.startsWith('weak'))!.text).toMatch(/^Mild/)
+      expect(r.signs.every((s) => !s.fromDefinition)).toBe(true)
+    }
   })
-  it('dysarthria–clumsy hand: genu and clumsy hand', () => {
-    expect(ids(signsFor('dysarthria-clumsy-hand', 'L').signs)).toEqual(expect.arrayContaining(['genu', 'clumsy-hand']))
+  it('dysarthria–clumsy hand: face and tongue, with only a mildly weak, clumsy hand', () => {
+    for (const side of ['L', 'R'] as const) {
+      const r = signsFor('dysarthria-clumsy-hand', side)
+      expect(ids(r.signs)).toEqual(expect.arrayContaining(['face', 'weak']))
+      expect(r.signs.find((s) => s.id.startsWith('weak'))!.text).toMatch(/clumsy hand/)
+      expect(kinds(r.signs).has('sensory')).toBe(false)
+    }
   })
   it('Dejerine–Roussy: the pain appears only late', () => {
     expect(ids(signsFor('dejerine-roussy', 'L', 'M', '24h').signs)).not.toContain('central-pain')
@@ -63,7 +75,11 @@ describe('every syndrome produces its textbook picture from the lesion alone', (
     expect(k.has('motor') || k.has('sensory')).toBe(false)
   })
   it('anterior choroidal: the triad', () => {
-    expect(ids(signsFor('anterior-choroidal', 'L').signs)).toEqual(expect.arrayContaining(['weak', 'numb-capsule', 'hemianopia-ach']))
+    for (const side of ['L', 'R'] as const) {
+      const r = signsFor('anterior-choroidal', side)
+      expect(ids(r.signs)).toEqual(expect.arrayContaining(['weak', 'numb-radiation', 'hemianopia-or']))
+      expect(r.signs.every((s) => !s.fromDefinition)).toBe(true)
+    }
   })
   it('caudate infarct: abulia', () => {
     expect(ids(signsFor('caudate-infarct', 'L').signs)).toContain('abulia')
@@ -81,8 +97,23 @@ describe('every syndrome produces its textbook picture from the lesion alone', (
     expect(ids(signsFor('mca-occlusion', 'R').signs)).toEqual(expect.arrayContaining(['neglect', 'gaze']))
     expect(signsFor('mca-occlusion', 'L').noCorticalSigns).toBe(false)
   })
-  it('ACA occlusion: leg more than arm', () => {
-    expect(ids(signsFor('aca-occlusion', 'L').signs)).toContain('leg')
+  it('ACA occlusion: leg more than arm, face spared (medial cortex)', () => {
+    for (const side of ['L', 'R'] as const) {
+      const les = lesionFor('aca-occlusion', side, 'M')!
+      const c = (k: string) => les.coverage[`fib-motor-${k}-${side}`] ?? 0
+      expect(c('leg')).toBeGreaterThan(c('arm'))
+      expect(c('face')).toBeLessThan(0.15)
+      expect(ids(signsFor('aca-occlusion', side).signs)).toContain('weak')
+    }
+  })
+  it('M1 occlusion: the optic radiation is cut, so half the visual field goes', () => {
+    expect(ids(signsFor('mca-occlusion', 'L').signs)).toContain('hemianopia-or')
+  })
+  it('pure sensory: no corticospinal fibres cut', () => {
+    for (const side of ['L', 'R'] as const) {
+      const les = lesionFor('pure-sensory', side, 'M')!
+      expect(Object.keys(les.coverage).some((k) => k.startsWith('fib-motor'))).toBe(false)
+    }
   })
   it('PCA occlusion: hemianopia, with thalamic numbness', () => {
     expect(ids(signsFor('pca-occlusion', 'R').signs)).toEqual(expect.arrayContaining(['hemianopia', 'numb-thal']))
@@ -111,5 +142,13 @@ describe('stroke data', () => {
   })
   it('ships every syndrome unverified', () => {
     for (const s of strokeData.strokes) expect(s.verified, s.id).toBe(false)
+  })
+})
+
+describe('fibre tracts', () => {
+  it('lie in the posterior limb in the textbook order: face, arm, leg in front of the sensory radiation', async () => {
+    const { tracts } = await import('../data/tracts')
+    expect(tracts.alignmentCheck.corticospinalThroughPosteriorLimb.L).toBeGreaterThan(0.95)
+    expect(tracts.alignmentCheck.corticospinalThroughPosteriorLimb.R).toBeGreaterThan(0.95)
   })
 })

@@ -98,17 +98,17 @@ haemorrhage (from 10 mL); the hemispheric memory split for anterior thalamic inf
   real lacunes are up to about 1.5 cm across.
 - Haematoma sizes: putaminal 8/25/50 mL, thalamic 5/12/25, caudate 4/10/20. Ventricular blood
   is the ventricle within a set distance of the haematoma (a rule, not a simulation of flow).
-- **Posterior limb split**: front two thirds = motor, back third = sensory radiation (33rd
-  percentile of y). A teaching approximation to be replaced by real tracts in M4.
+- The posterior-limb front/back split of M3 is gone; motor and sensory now come from the tracts (M4).
 - Cortical coverage counts grey matter within 8 mm of the brain surface inside each territory.
 - The anterior choroidal lesion is the atlas territory plus the lower posterior limb, with the
   subthalamic nucleus, nigra and red nucleus excluded by rule.
 
 ### Deficit rules (`src/stroke/deficits.ts`)
 
-Thresholds (fraction of each region destroyed) are set so a few-millimetre lacune in the capsule
-counts and a near miss does not: front of the posterior limb 5 %, back 8 %, genu 8 %, ventral
-posterior thalamus 10 %, cortex 30 %. Check the rule list itself as clinical localisation. The
+Thresholds: fibre bundles by the fraction of streamlines cut (weakness of a part 15 %, "plainly
+weak" 60 %, numbness 20 %, cerebro-cerebellar loop 20 %, optic radiation 20 %); nuclei by the
+fraction destroyed (ventral posterior thalamus 10 %, cortex 30 %). Ataxia is reported only when
+the limb is less than plainly weak and the loop cut exceeds the sensory cut. Check the rule list itself as clinical localisation. The
 patient is assumed right-handed with left-hemisphere language.
 
 ### Simulated imaging (`src/stroke/imaging.ts`, `public/volumes/ct.bin`, `dwi.bin`)
@@ -118,6 +118,49 @@ HU). Lesion grey levels over time follow the textbook course (DWI bright from mi
 pseudonormalising at 10–14 days; CT infarct visible from about 6 h and darkest at days 2–5, with
 fogging around 2 weeks; blood hyperdense acutely and isodense by about 2 weeks). These are
 illustrations, not measurements.
+
+## Fibre tracts (M4)
+
+### Pathway text (`data/pathways.json`)
+
+All six entries are unverified, as is the somatotopy description.
+
+### Tracts (`tools/atlas/build_tracts.py` → `data/tracts.json`)
+
+- Source: HCP-1065 (Yeh 2022), CC BY-SA 4.0, from github.com/data-others/tract, the DSI Studio
+  data repository (frankyeh/data-atlas redirects there). Check the licence page once more before
+  any public release; HCP data use terms also apply (acknowledgement).
+- Space: ICBM 2009**a** nonlinear asymmetric, used as 2009c without resampling. Check: 100 % of
+  corticospinal streamlines pass through the CIT168/Tian-derived posterior limb on both sides;
+  82 % (L) and 100 % (R) of optic radiation streamlines pass through the dorsoposterior thalamus.
+- **Somatotopy split is a rule**: cortical end |x| < 20 mm = leg, ≥ 45 mm = face, else arm;
+  corticobulbar = face. Check the cut-offs against a motor-cortex map.
+- **Sensory radiation is thin for face and arm** (L: 9 face, 7 arm, 165 leg streamlines). Built
+  from the atlas's medial lemniscus (which the atlas continues to the cortex) plus superior
+  thalamic radiation streamlines through the ventral posterior thalamus. Population tractography
+  under-samples lateral fibres; numbness of face and arm from capsular lesions rests on few lines.
+- Dentatorubrothalamic tract: side assigned by where it crosses the capsule level; treated as
+  crossed (a minority do not cross).
+- Only cuts at z ≥ −2 mm count (capsule and above): the cerebral peduncles and pons are brainstem,
+  outside this atlas. Even so, top-of-the-basilar and P2 lesions (Liu territories) reach the back
+  of the posterior limb and give some leg weakness. Possible clinically, but check.
+- Slice overlay: per-bundle streamline density smoothed with a 1 mm Gaussian; a voxel shows the
+  densest bundle above 0.6.
+
+### Lesions placed by fibres (`tools/atlas/build_lesions.py`)
+
+- Pure motor: the spot in the posterior limb that cuts the most motor fibres and the fewest
+  sensory ones. Ataxic hemiparesis: the spot (capsule level up to 18 mm above the posterior limb)
+  with mild limb weakness, the leg involved, the sensory radiation spared, and the most
+  cerebro-cerebellar fibres cut. Dysarthria–clumsy hand: the densest corticobulbar spot in the
+  genu and posterior limb. All three are found on the left and mirrored to the right.
+- Results to check: ataxic hemiparesis also cuts the face fibres (dysarthria appears); on the
+  right it shows mild numbness of the arm. Dysarthria–clumsy hand on the right shows a mildly
+  weak, clumsy hand without the ataxia sign.
+- Signs now computed instead of taken from the definition: ataxia, clumsy hand, hemianopia in
+  the anterior choroidal syndrome. Still from the definition: vertical gaze palsies, central pain
+  (from 3 months), perseveration, hypoperfusion aphasia/neglect, gaze toward a bleed, raised
+  pressure, "down and in" eyes, meningism.
 
 ## Display conventions
 

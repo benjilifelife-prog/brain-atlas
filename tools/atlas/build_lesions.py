@@ -16,7 +16,7 @@ Outputs:
   public/meshes/lesions.glb    one mesh per lesion component
   public/volumes/ct.bin, dwi.bin   simulated CT and diffusion images of the template brain
 
-Run after build_vessels.py:  .venv/bin/python tools/atlas/build_lesions.py
+Run after build_vessels.py and build_tracts.py:  .venv/bin/python tools/atlas/build_lesions.py
 """
 from __future__ import annotations
 
@@ -81,14 +81,71 @@ def ovoid(c, r) -> np.ndarray:
     return ((X - c[0]) / r[0]) ** 2 + ((Y - c[1]) / r[1]) ** 2 + ((Z - c[2]) / r[2]) ** 2 <= 1
 
 
-# Posterior limb split: front two thirds (corticospinal) and back third (thalamocortical
-# sensory radiation), along y, per side. A teaching approximation until the tracts of M4.
-PLIC_PARTS = {}
-for sd in 'LR':
-    plic = s_mask(f'internal-capsule-posterior-limb-{sd}')
-    cut = np.percentile(Y[plic], 33)
-    PLIC_PARTS[f'plic-front-{sd}'] = plic & (Y >= cut)
-    PLIC_PARTS[f'plic-back-{sd}'] = plic & (Y < cut)
+# Fibre tracts (build_tracts.py): every streamline's voxels and its bundle. A lesion cuts a
+# streamline if it contains any voxel the streamline passes through.
+_tr = np.load(OUT / 'tracts.npz')
+TR_IDX, TR_OFF, TR_CODE = _tr['idx'], _tr['off'], _tr['code']
+TR_KEYS = [str(k) for k in _tr['keys']]
+# Only cuts at the level of the internal capsule and above count: the atlas covers the forebrain, and brainstem strokes
+# (where the same fibres run in the peduncles and pons) are outside it.
+FIBRE_Z_MIN = -2.0
+_keep = Z.ravel()[TR_IDX] >= FIBRE_Z_MIN
+_seg = np.repeat(np.arange(len(TR_CODE)), np.diff(TR_OFF))[_keep]
+TR_IDX = TR_IDX[_keep]
+TR_OFF = np.r_[0, np.cumsum(np.bincount(_seg, minlength=len(TR_CODE)))]
+TR_TOTAL = np.bincount(TR_CODE, minlength=len(TR_KEYS) + 1)
+
+
+def density(prefixes, side) -> np.ndarray:
+    """Streamline count per voxel for the bundles named."""
+    out = np.zeros(int(np.prod(SHAPE)), np.float32)
+    codes = [i + 1 for i, k in enumerate(TR_KEYS) if k.endswith(side) and any(k.startswith(p) for p in prefixes)]
+    for s in np.where(np.isin(TR_CODE, codes))[0]:
+        out[TR_IDX[TR_OFF[s]:TR_OFF[s + 1]]] += 1
+    return out.reshape(SHAPE)
+
+
+def fibre_centre(prefixes, side, within, q=70) -> np.ndarray:
+    """Centre of the densest part of the bundles inside a region (the spot a lacune must hit)."""
+    d = density(prefixes, side) * within
+    return centroid(d >= np.percentile(d[d > 0], q))
+
+
+def best_spot(side, zone, radii, score) -> np.ndarray:
+    """Centre (on a 2 mm grid inside `zone`) where an ovoid lacune of `radii` best fits a
+    fibre pattern. `score(f)` gets f[bundle] = fraction of that bundle's streamlines cut
+    (bundle names without the side) and returns a number to maximise."""
+    codes = {i + 1: k[:-2] for i, k in enumerate(TR_KEYS) if k.endswith(side)}
+    sel = np.where(np.isin(TR_CODE, list(codes)))[0]
+    vox = np.concatenate([TR_IDX[TR_OFF[q]:TR_OFF[q + 1]] for q in sel])
+    owner = np.repeat(np.arange(len(sel)), [TR_OFF[q + 1] - TR_OFF[q] for q in sel])
+    xyz = np.c_[X.ravel()[vox], Y.ravel()[vox], Z.ravel()[vox]]
+    sl_code = TR_CODE[sel]
+    cand = np.argwhere(zone & ((ii % 2) == 0) & ((jj % 2) == 0) & ((kk % 2) == 0))
+    r = np.array(radii)
+    lo = np.array([X[zone].min(), Y[zone].min(), Z[zone].min()]) - r
+    hi = np.array([X[zone].max(), Y[zone].max(), Z[zone].max()]) + r
+    box = np.all((xyz >= lo) & (xyz <= hi), axis=1)
+    xyz, owner = xyz[box], owner[box]
+    best, best_c = -1e9, None
+    for v in cand:
+        c = np.array([X[tuple(v)], Y[tuple(v)], Z[tuple(v)]])
+        near = np.all(np.abs(xyz - c) <= r, axis=1)
+        inside = (((xyz[near] - c) / r) ** 2).sum(1) <= 1
+        cut = np.bincount(sl_code[np.unique(owner[near][inside])], minlength=len(TR_KEYS) + 1)
+        f = {name: cut[code] / max(1, TR_TOTAL[code]) for code, name in codes.items()}
+        sc = score(f)
+        if sc > best:
+            best, best_c = sc, c
+    return best_c
+
+
+def motor(f):
+    return max(f['motor-face'], f['motor-arm'], f['motor-leg'])
+
+
+def sensory(f):
+    return max(f['sensory-face'], f['sensory-arm'], f['sensory-leg'])
 
 
 # ------------------------------------------------------------------ lesion recipes
@@ -126,14 +183,32 @@ def ventricle_blood(near: np.ndarray, side: str, reach_mm: float, third: bool) -
     return ivh
 
 
+_spots: dict[str, np.ndarray] = {}
+
+
+def mirrored(stroke_id: str, side: str, find) -> np.ndarray:
+    """Lacunes placed by fibre targeting are found once on the left and mirrored to the
+    right, so both sides show the same lesion (the population tracts are not perfectly
+    symmetric, and a search on each side could land in different places)."""
+    if stroke_id not in _spots:
+        _spots[stroke_id] = find('L')
+    c = _spots[stroke_id].copy()
+    if side == 'R':
+        c[0] = -c[0]
+    return c
+
+
 def recipe(stroke_id: str, side: str, size: str | None):
     """Return {component: mask} for one lesion."""
     S = side
     sides = ['L', 'R'] if side == 'both' else [side]
     sx = -1 if side == 'L' else 1
     if stroke_id == 'pure-motor':
-        c = centroid(PLIC_PARTS[f'plic-front-{S}'])
-        return lacune(c, (3.0, 5.0, 6.5))
+        # the motor fibres of the posterior limb, in front of the sensory ones
+        radii = (3.0, 5.0, 6.5)
+        c = mirrored(stroke_id, S, lambda sd: best_spot(sd, s_mask(f'internal-capsule-posterior-limb-{sd}'), radii,
+                                                        lambda f: f['motor-face'] + f['motor-arm'] + f['motor-leg'] - 3 * sensory(f)))
+        return lacune(c, radii)
     if stroke_id == 'pure-sensory':
         c = centroid(s_mask(f'thalamus-ventroposterior-{S}'))
         return lacune(c, (3.0, 4.0, 5.0))
@@ -142,16 +217,31 @@ def recipe(stroke_id: str, side: str, size: str | None):
         return lacune(c, (3.5, 4.5, 5.5))
     if stroke_id == 'sensorimotor':
         a = centroid(s_mask(f'thalamus-ventroposterior-{S}'))
-        b = centroid(PLIC_PARTS[f'plic-back-{S}'])
+        b = fibre_centre(['sensory'], S, s_mask(f'internal-capsule-posterior-limb-{S}'))
         return lacune(0.4 * a + 0.6 * b, (5.0, 5.0, 6.5))
     if stroke_id == 'ataxic-hemiparesis':
-        plic = s_mask(f'internal-capsule-posterior-limb-{S}')
-        top = np.percentile(Z[plic], 92)
-        c = centroid(plic & (Z > top - 4))
-        return lacune(c + [0, 0, 4], (3.5, 5.0, 7.0))
+        # top of the posterior limb and the corona radiata above it: the spot where a lacune
+        # leaves the weakness mild (so the ataxia can show), involves the leg, spares the
+        # sensory radiation, and cuts the most cerebro-cerebellar fibres
+        radii = (3.0, 4.5, 6.0)
+
+        def fit(f):
+            limb = max(f['motor-arm'], f['motor-leg'])
+            ok = sensory(f) < 0.15 and 0.15 <= f['motor-leg'] and limb < 0.6
+            return (0 if ok else -10) + max(f['pontine'], f['dentate']) + 0.5 * f['motor-leg']
+
+        def find(sd):
+            plic = s_mask(f'internal-capsule-posterior-limb-{sd}')
+            zt = np.percentile(Z[plic], 90)
+            zone = side_mask(sd) & (Z > -4) & (Z < zt + 18) & TISSUE & (density(['motor-leg'], sd) > 0)
+            return best_spot(sd, zone, radii, fit)
+        return lacune(mirrored(stroke_id, S, find), radii)
     if stroke_id == 'dysarthria-clumsy-hand':
-        c = centroid(s_mask(f'internal-capsule-genu-{S}'))
-        return lacune(c, (3.0, 3.5, 6.0))
+        # genu and the front of the posterior limb, where the corticobulbar (face) fibres run
+        def find(sd):
+            zone = s_mask(f'internal-capsule-genu-{sd}') | s_mask(f'internal-capsule-posterior-limb-{sd}')
+            return fibre_centre(['motor-face'], sd, zone, q=80)
+        return lacune(mirrored(stroke_id, S, find), (3.0, 3.5, 6.0))
     if stroke_id == 'hemiballismus':
         c = centroid(s_mask(f'subthalamic-nucleus-{S}'))
         return lacune(c, (3.0, 3.5, 3.0))
@@ -268,7 +358,6 @@ def culprit(stroke, side, lesion_c):
 
 # ------------------------------------------------------------------ measure
 REGIONS: dict[str, np.ndarray] = {n: s_mask(n) for n in NAMES}
-REGIONS.update(PLIC_PARTS)
 SURFACE = ndi.distance_transform_edt(BRAIN) < 8
 for fam in ('mca', 'aca', 'pca'):
     for sd in 'LR':
@@ -279,6 +368,14 @@ REGION_SIZE = {k: int(v.sum()) for k, v in REGIONS.items()}
 
 def coverage(lesion: np.ndarray) -> dict[str, float]:
     out = {}
+    inside = np.r_[0, np.cumsum(lesion.ravel()[TR_IDX].astype(np.int32))]
+    hit = inside[TR_OFF[1:]] - inside[TR_OFF[:-1]] > 0
+    cut = np.bincount(TR_CODE[hit], minlength=len(TR_KEYS) + 1)
+    for i, k in enumerate(TR_KEYS):
+        if TR_TOTAL[i + 1] and cut[i + 1]:
+            f = cut[i + 1] / TR_TOTAL[i + 1]
+            if f >= 0.01:
+                out[f'fib-{k}'] = round(float(f), 3)
     for k, m in REGIONS.items():
         if REGION_SIZE[k] == 0:
             continue
@@ -385,7 +482,7 @@ for name, img in (('ct', ct), ('dwi', dwi)):
 (ROOT / 'data/lesions.json').write_text(json.dumps({
     'grid': {'dims': dims, 'originMni': vol['originMni']},
     'componentCode': COMP_CODE,
-    'plicSplit': 'posterior limb split at the 33rd percentile of y: front two thirds (motor), back third (sensory)',
+    'fibreCoverage': "fib-<bundle>: fraction of the bundle's streamlines (data/tracts.json) the lesion cuts",
     'lesions': lesions,
     'custom': custom,
 }, separators=(',', ':')) + '\n')

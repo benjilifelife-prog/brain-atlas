@@ -40,4 +40,12 @@ curl -sSfL -o ArterialAtlasLabels.txt "$L/ArterialAtlasLables.txt"
 # TemplateFlow's ANTs transform from MNI152NLin6Asym (FSL) to MNI152NLin2009cAsym (~200 MB).
 curl -sSfL -o xfm_NLin6_to_2009c.h5 "$T/tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5"
 
+# HCP-1065 population-averaged tractography atlas (Yeh 2022), CC BY-SA 4.0, derived from HCP data.
+# The DSI Studio data repository (github.com/data-others/tract; frankyeh/data-atlas redirects there).
+mkdir -p tracts
+D=https://raw.githubusercontent.com/data-others/tract/main
+curl -sSfL -o tracts/human.tt.gz "$D/human.tt.gz"
+curl -sSfL -o tracts/human.txt "$D/human.txt"
+curl -sSfL -o tracts/README.md "$D/README.md"
+
 echo "done: $(ls | wc -l) files in $(pwd)"

@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import type { Side } from '../data/atlas'
+import type { TractColour } from '../data/tracts'
 
-/** Which story the scene tells: the nuclei themselves, or the arteries that feed them. */
-export type Layer = 'anatomy' | 'vessels' | 'stroke'
+/** Which story the scene tells: the nuclei, the arteries that feed them, the fibres that pass, or a stroke. */
+export type Layer = 'anatomy' | 'vessels' | 'tracts' | 'stroke'
 
 export type Imaging = 't1' | 'dwi' | 'ct'
 
@@ -32,6 +33,12 @@ interface BrainState {
   territoryHover: string | null
   selected: Selection | null
   hovered: Selection | null
+  /** Fibre pathway selected or hovered (tracts layer); side null = both. */
+  pathway: Selection | null
+  pathwayHover: Selection | null
+  tractColour: TractColour
+  /** Show the fibre tracts over a stroke, with the cut ones marked. */
+  fibres: boolean
   /** Bumped to ask the camera to fly to a preset even when the preset is unchanged. */
   viewRequest: { preset: ViewPreset; n: number }
   slice: SliceMode
@@ -51,6 +58,10 @@ interface BrainState {
   hoverArtery: (s: Selection | null) => void
   hoverTerritory: (t: string | null) => void
   select: (s: Selection | null) => void
+  selectPathway: (s: Selection | null) => void
+  hoverPathway: (s: Selection | null) => void
+  setTractColour: (c: TractColour) => void
+  toggleFibres: () => void
   hover: (s: Selection | null) => void
   requestView: (preset: ViewPreset) => void
   setSlice: (mode: SliceMode) => void
@@ -71,6 +82,10 @@ export const useBrainStore = create<BrainState>((set) => ({
   territoryHover: null,
   selected: null,
   hovered: null,
+  pathway: null,
+  pathwayHover: null,
+  tractColour: 'somatotopy',
+  fibres: true,
   viewRequest: { preset: 'home', n: 0 },
   slice: 'off',
   // Defaults: the classic levels where a radiologist looks for deep strokes.
@@ -79,7 +94,7 @@ export const useBrainStore = create<BrainState>((set) => ({
   cortexHidden: { L: false, R: false },
   labels: true,
   cursor: null,
-  setLayer: (layer) => set({ layer, selected: null, hovered: null, artery: null, arteryHover: null, stroke: null }),
+  setLayer: (layer) => set({ layer, selected: null, hovered: null, artery: null, arteryHover: null, stroke: null, pathway: null, pathwayHover: null }),
   setStroke: (stroke) => set({ stroke }),
   setStrokeTime: (strokeTime) => set({ strokeTime }),
   setImaging: (imaging) => set({ imaging }),
@@ -87,6 +102,10 @@ export const useBrainStore = create<BrainState>((set) => ({
   hoverArtery: (arteryHover) => set({ arteryHover }),
   hoverTerritory: (territoryHover) => set({ territoryHover }),
   select: (selected) => set({ selected }),
+  selectPathway: (pathway) => set({ pathway }),
+  hoverPathway: (pathwayHover) => set({ pathwayHover }),
+  setTractColour: (tractColour) => set({ tractColour }),
+  toggleFibres: () => set((s) => ({ fibres: !s.fibres })),
   hover: (hovered) => set({ hovered }),
   requestView: (preset) => set((s) => ({ selected: null, viewRequest: { preset, n: s.viewRequest.n + 1 } })),
   setSlice: (slice) => set({ slice }),
