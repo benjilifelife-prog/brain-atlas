@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { Side } from '../data/atlas'
 
 export type SliceMode = 'off' | 'axial' | 'coronal' | 'sagittal'
-export type ViewPreset = 'home' | 'front' | 'left' | 'top' | 'right'
+export type ViewPreset = 'home' | 'front' | 'left' | 'top' | 'right' | 'bottom'
 
 export interface Selection {
   id: string
@@ -21,6 +21,8 @@ interface BrainState {
   /** Hide the cortex of one hemisphere to look in from the side. */
   cortexHidden: { L: boolean; R: boolean }
   labels: boolean
+  /** MNI mm under the pointer, for the status bar readout. */
+  cursor: [number, number, number] | null
   select: (s: Selection | null) => void
   hover: (s: Selection | null) => void
   requestView: (preset: ViewPreset) => void
@@ -29,6 +31,7 @@ interface BrainState {
   setCortex: (c: BrainState['cortex']) => void
   toggleHemisphere: (side: Side) => void
   toggleLabels: () => void
+  setCursor: (c: [number, number, number] | null) => void
 }
 
 export const useBrainStore = create<BrainState>((set) => ({
@@ -41,6 +44,7 @@ export const useBrainStore = create<BrainState>((set) => ({
   cortex: 'glass',
   cortexHidden: { L: false, R: false },
   labels: true,
+  cursor: null,
   select: (selected) => set({ selected }),
   hover: (hovered) => set({ hovered }),
   requestView: (preset) => set((s) => ({ selected: null, viewRequest: { preset, n: s.viewRequest.n + 1 } })),
@@ -49,6 +53,7 @@ export const useBrainStore = create<BrainState>((set) => ({
   setCortex: (cortex) => set({ cortex }),
   toggleHemisphere: (side) => set((s) => ({ cortexHidden: { ...s.cortexHidden, [side]: !s.cortexHidden[side] } })),
   toggleLabels: () => set((s) => ({ labels: !s.labels })),
+  setCursor: (cursor) => set({ cursor }),
 }))
 
 export function sameSelection(a: Selection | null, b: Selection | null): boolean {

@@ -17,6 +17,8 @@ const PRESETS: Record<ViewPreset, [number, number, number]> = {
   left: [-310, 18, 8],
   right: [310, 18, 8],
   top: [0, 330, 1],
+  // From the feet, anterior up: how axial CT and MRI are read (radiological convention).
+  bottom: [0, -330, -1],
 }
 
 export const HOME_POSITION: [number, number, number] = [
@@ -33,8 +35,8 @@ export const HOME_POSITION: [number, number, number] = [
  */
 function focalShift(distance: number, width: number, height: number, cardOpen: boolean): number {
   const wide = width > 820
-  const left = wide ? 316 : 0
-  const right = wide && cardOpen ? 416 : 0
+  const left = wide ? 304 : 0
+  const right = wide && cardOpen ? 392 : 0
   const shiftPx = (left + (width - right)) / 2 - width / 2
   const worldPerPx = (2 * distance * Math.tan((FOV * Math.PI) / 360)) / height
   return -shiftPx * worldPerPx
@@ -64,6 +66,11 @@ export function CameraRig() {
     if (!c) return
     if (!selected) {
       void c.setFocalOffset(focalShift(c.distance, size.width, size.height, false), 0, 0, true)
+      return
+    }
+    // While reading a slice, stay put: flying off would lose the image being read.
+    if (useBrainStore.getState().slice !== 'off') {
+      void c.setFocalOffset(focalShift(c.distance, size.width, size.height, true), 0, 0, true)
       return
     }
     const box = new Box3()

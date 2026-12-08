@@ -8,16 +8,15 @@ const KEY: Selection[] = [
   { id: 'putamen', side: 'L' },
   { id: 'globus-pallidus-externus', side: 'R' },
   { id: 'thalamus-ventroanterior', side: 'R' },
+  { id: 'thalamus-dorsoposterior', side: 'L' },
   { id: 'internal-capsule-posterior-limb', side: 'L' },
+  { id: 'internal-capsule-anterior-limb', side: 'R' },
+  { id: 'subthalamic-nucleus', side: 'R' },
   { id: 'ventricles', side: null },
 ]
 
 function shortName(id: string): string {
-  const name = structureById.get(id)?.name ?? id
-  return name
-    .replace('Internal capsule, ', 'IC ')
-    .replace(/Globus pallidus, (external|internal) segment \((GP[ei])\)/, '$2')
-    .replace('Thalamus, ', 'Thalamus ')
+  return structureById.get(id)?.abbr ?? id
 }
 
 /**
@@ -38,7 +37,7 @@ function Label({ sel, strong, visible }: { sel: Selection | null; strong: boolea
       {sel && (
         <div className={strong ? 'label label--strong' : 'label'} style={{ ['--dot' as string]: color }}>
           {shortName(sel.id)}
-          {sel.side && <span className="label__side">{sel.side === 'L' ? ' left' : ' right'}</span>}
+          {sel.side && <span className="label__side"> {sel.side}</span>}
         </div>
       )}
     </Html>

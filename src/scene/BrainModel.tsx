@@ -2,9 +2,9 @@ import { useGLTF } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { Color, type BufferGeometry, type Material, type Mesh, MeshPhysicalMaterial, type Plane } from 'three'
-import { parseMeshName, structureById, type Side } from '../data/atlas'
+import { parseMeshName, sceneToMni, structureById, type Side } from '../data/atlas'
 import { sameSelection, useBrainStore, type Selection } from '../state/useBrainStore'
-import { useClipPlanes } from './clipping'
+import { isClipped, useClipPlanes } from './clipping'
 
 export const BRAIN_URL = `${import.meta.env.BASE_URL}meshes/brain.glb`
 
@@ -22,7 +22,7 @@ interface Part {
  */
 function makeGlassCortex(): MeshPhysicalMaterial {
   const m = new MeshPhysicalMaterial({
-    color: '#f3c6d3',
+    color: '#c9ced6',
     roughness: 0.55,
     metalness: 0,
     transparent: true,
@@ -38,8 +38,8 @@ function makeGlassCortex(): MeshPhysicalMaterial {
       /* glsl */ `
         float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
         float rim = pow(1.0 - facing, 2.2);
-        outgoingLight += vec3(1.0, 0.72, 0.85) * rim * 0.55;
-        diffuseColor.a = (0.035 + rim * 0.5) * uStrength;
+        outgoingLight += vec3(0.85, 0.9, 1.0) * rim * 0.35;
+        diffuseColor.a = (0.03 + rim * 0.42) * uStrength;
         #include <opaque_fragment>`,
     )
   }
@@ -69,11 +69,11 @@ function makeTissue(hex: string, kind: 'nucleus' | 'tract' | 'fluid' | 'cortex')
         roughness: 0.42,
         sheen: 1,
         sheenRoughness: 0.35,
-        sheenColor: new Color('#bda8ff'),
+        sheenColor: new Color('#fff6e0'),
         clearcoat: 0.25,
       })
     case 'cortex':
-      return new MeshPhysicalMaterial({ ...common, roughness: 0.62, sheen: 0.6, sheenColor: new Color('#ffd9e2'), clearcoat: 0.3 })
+      return new MeshPhysicalMaterial({ ...common, roughness: 0.62, sheen: 0.6, sheenColor: new Color('#e6e2de'), clearcoat: 0.15 })
     default:
       return new MeshPhysicalMaterial({
         ...common,
@@ -104,6 +104,7 @@ function DeepPart({ part, clip }: { part: Part; clip: Plane[] }) {
   const somethingSelected = useBrainStore((st) => st.selected !== null && st.selected.id !== 'cortex')
   const hover = useBrainStore((st) => st.hover)
   const select = useBrainStore((st) => st.select)
+  const setCursor = useBrainStore((st) => st.setCursor)
 
   useEffect(() => {
     material.clippingPlanes = clip
@@ -130,12 +131,19 @@ function DeepPart({ part, clip }: { part: Part; clip: Plane[] }) {
       castShadow
       receiveShadow
       renderOrder={kind === 'fluid' ? 1 : 0}
-      onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+      // Hits in the cut-away half are invisible: let them fall through to what is behind.
+      onPointerMove={(e: ThreeEvent<PointerEvent>) => {
+        if (isClipped(e.point)) return
         e.stopPropagation()
-        hover(self)
+        if (!sameSelection(useBrainStore.getState().hovered, self)) hover(self)
+        setCursor(sceneToMni(e.point.x, e.point.y, e.point.z))
       }}
-      onPointerOut={() => hover(null)}
+      onPointerOut={() => {
+        if (sameSelection(useBrainStore.getState().hovered, self)) hover(null)
+        setCursor(null)
+      }}
       onClick={(e: ThreeEvent<MouseEvent>) => {
+        if (isClipped(e.point)) return
         e.stopPropagation()
         select(isSelected ? null : self)
       }}

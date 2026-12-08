@@ -13,11 +13,23 @@ import {
   UnsignedByteType,
   Vector3,
 } from 'three'
-import { meshMeta, mniToScene, parseMeshName, structureById } from '../data/atlas'
-import { useBrainStore } from '../state/useBrainStore'
+import type { ThreeEvent } from '@react-three/fiber'
+import { meshMeta, mniToScene, parseMeshName, sceneToMni, structureById } from '../data/atlas'
+import { sameSelection, useBrainStore } from '../state/useBrainStore'
 
 const BASE = import.meta.env.BASE_URL
 const { dims, originMni, labels } = meshMeta.volume
+
+/** Label volume kept on the CPU too, so the slice can say what is under the pointer. */
+let labelData: Uint8Array | null = null
+
+export function labelAt(mni: readonly number[]): { id: string; side: 'L' | 'R' | null } | null {
+  if (!labelData) return null
+  const [i, j, k] = mni.map((v, a) => Math.round(v - originMni[a]))
+  if (i < 0 || j < 0 || k < 0 || i >= dims[0] || j >= dims[1] || k >= dims[2]) return null
+  const n = labelData[i + dims[0] * (j + dims[1] * k)]
+  return n ? parseMeshName(labels[n - 1]) : null
+}
 
 async function loadVolume(url: string, filter: typeof LinearFilter | typeof NearestFilter): Promise<Data3DTexture> {
   const buf = await (await fetch(url)).arrayBuffer()
@@ -77,7 +89,7 @@ const fragmentShader = /* glsl */ `
     if (any(lessThan(tc, vec3(0.0))) || any(greaterThan(tc, vec3(1.0)))) discard;
     float g = texture(uT1, tc).r;
     float label = floor(texture(uLabels, tc).r * 255.0 + 0.5);
-    if (g < 0.015 && label < 0.5) discard;
+    if (g < 0.5 / 255.0 && label < 0.5) discard;
     // The volume holds display (sRGB) values; the renderer expects linear light.
     vec3 col = vec3(pow(g, 2.2)) * 0.92;
     if (label > 0.5) {
@@ -106,7 +118,10 @@ export function SlicePlane() {
     if (slice === 'off' || textures) return
     let cancelled = false
     Promise.all([loadVolume(`${BASE}volumes/t1.bin`, LinearFilter), loadVolume(`${BASE}volumes/labels.bin`, NearestFilter)])
-      .then(([t1, lab]) => !cancelled && setTextures({ t1, labels: lab }))
+      .then(([t1, lab]) => {
+        labelData = lab.image.data as Uint8Array
+        if (!cancelled) setTextures({ t1, labels: lab })
+      })
       .catch((err) => console.error('[brain-atlas] slice volumes', err))
     return () => {
       cancelled = true
@@ -149,21 +164,45 @@ export function SlicePlane() {
   let rotation: [number, number, number]
   let size: [number, number]
   if (slice === 'axial') {
-    position = [cx, pos + 0.05, cz]
-    rotation = [-Math.PI / 2, 0, 0]
+    position = [cx, pos - 0.05, cz]
+    rotation = [Math.PI / 2, 0, 0]
     size = [dims[0] + pad, dims[1] + pad]
   } else if (slice === 'coronal') {
     position = [cx, cy, -pos - 0.05]
     rotation = [0, Math.PI, 0]
     size = [dims[0] + pad, dims[2] + pad]
   } else {
-    position = [pos + 0.05, cy, cz]
-    rotation = [0, Math.PI / 2, 0]
+    position = [pos - 0.05, cy, cz]
+    rotation = [0, -Math.PI / 2, 0]
     size = [dims[1] + pad, dims[2] + pad]
   }
 
   return (
-    <mesh position={position} rotation={rotation} material={material} renderOrder={3} raycast={() => null}>
+    <mesh
+      position={position}
+      rotation={rotation}
+      material={material}
+      renderOrder={3}
+      onPointerMove={(e: ThreeEvent<PointerEvent>) => {
+        e.stopPropagation()
+        const mni = sceneToMni(e.point.x, e.point.y, e.point.z)
+        const st = useBrainStore.getState()
+        st.setCursor(mni)
+        const hit = labelAt(mni)
+        if (!sameSelection(st.hovered, hit)) st.hover(hit)
+      }}
+      onPointerOut={() => {
+        const st = useBrainStore.getState()
+        st.setCursor(null)
+        st.hover(null)
+      }}
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        e.stopPropagation()
+        const hit = labelAt(sceneToMni(e.point.x, e.point.y, e.point.z))
+        const st = useBrainStore.getState()
+        st.select(hit && !sameSelection(st.selected, hit) ? hit : null)
+      }}
+    >
       <planeGeometry args={size} />
     </mesh>
   )

@@ -253,7 +253,10 @@ scene.export(out / 'brain.glb')
 t1 = load(f'{TPL}T1w.nii.gz')
 head = ndi.binary_dilation(brain, iterations=2)
 lo, hi = np.percentile(t1[brain], [0.5, 99.5])
-t1n = np.clip((t1 - lo) / (hi - lo), 0, 1) * 255 * head
+# 0 is reserved for "outside the brain" so the slice shader can cut a clean edge;
+# everything inside is at least 1, including dark CSF.
+inside = brain
+t1n = np.where(inside, np.maximum(np.clip((t1 - lo) / (hi - lo), 0, 1) * 255, 1), 0)
 idx = np.argwhere(head)
 c0 = np.maximum(idx.min(0) - 2, 0)
 c1 = np.minimum(idx.max(0) + 3, SHAPE)

@@ -1,7 +1,7 @@
 import { BrainCanvas } from './scene/BrainCanvas'
-import { Credits } from './ui/Credits'
 import { InfoCard } from './ui/InfoCard'
 import { Sidebar } from './ui/Sidebar'
+import { StatusBar } from './ui/StatusBar'
 import { Toolbar } from './ui/Toolbar'
 
 export function App() {
@@ -11,7 +11,7 @@ export function App() {
       <Sidebar />
       <Toolbar />
       <InfoCard />
-      <Credits />
+      <StatusBar />
     </div>
   )
 }

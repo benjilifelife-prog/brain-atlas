@@ -17,9 +17,9 @@ const SLICES: [SliceMode, string][] = [
 
 /** The range each slice can travel, MNI mm, and the camera that looks at its cut face. */
 const SLICE_RANGE: Record<Exclude<SliceMode, 'off'>, { min: number; max: number; view: ViewPreset; axis: string }> = {
-  axial: { min: -40, max: 60, view: 'top', axis: 'z' },
+  axial: { min: -40, max: 60, view: 'bottom', axis: 'z' },
   coronal: { min: -70, max: 50, view: 'front', axis: 'y' },
-  sagittal: { min: -60, max: 60, view: 'right', axis: 'x' },
+  sagittal: { min: -60, max: 60, view: 'left', axis: 'x' },
 }
 
 export function Toolbar() {
@@ -33,7 +33,7 @@ export function Toolbar() {
   return (
     <div className="toolbar panel" role="toolbar" aria-label="View controls">
       <div className="tool">
-        <span className="tool__label">View</span>
+        <span className="caps">View</span>
         <div className="seg">
           {VIEWS.map(([v, label]) => (
             <button key={v} type="button" onClick={() => requestView(v)}>
@@ -44,7 +44,7 @@ export function Toolbar() {
       </div>
 
       <div className="tool">
-        <span className="tool__label">MRI slice</span>
+        <span className="caps">MRI slice</span>
         <div className="seg">
           {SLICES.map(([m, label]) => (
             <button
@@ -81,7 +81,7 @@ export function Toolbar() {
       </div>
 
       <div className="tool">
-        <span className="tool__label">Cortex</span>
+        <span className="caps">Cortex</span>
         <div className="seg">
           {(['glass', 'solid', 'hidden'] as const).map((c) => (
             <button key={c} type="button" aria-pressed={cortex === c} className={cortex === c ? 'is-on' : ''} onClick={() => setCortex(c)}>
@@ -106,7 +106,7 @@ export function Toolbar() {
       </div>
 
       <div className="tool">
-        <span className="tool__label">Labels</span>
+        <span className="caps">Labels</span>
         <div className="seg">
           <button type="button" aria-pressed={labels} className={labels ? 'is-on' : ''} onClick={toggleLabels}>
             {labels ? 'On' : 'Off'}

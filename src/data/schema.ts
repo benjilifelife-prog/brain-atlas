@@ -11,6 +11,8 @@ export const GroupSchema = z.object({
 export const StructureSchema = z.object({
   id: z.string(),
   name: z.string(),
+  /** Short code used in the sidebar and labels, as in atlas figures. */
+  abbr: z.string(),
   group: z.string(),
   color: hex,
   summary: z.string(),

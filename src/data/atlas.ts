@@ -37,6 +37,12 @@ export function volumeMl(id: string, side: Side | null): number {
   return sides.reduce((sum, s) => sum + (meshMeta.structures[meshName(id, s)]?.volumeMl ?? 0), 0)
 }
 
+/** Scene coordinates -> MNI millimetres, rounded to 0.1 mm. */
+export function sceneToMni(x: number, y: number, z: number): [number, number, number] {
+  const r = (v: number) => Math.round(v * 10) / 10 + 0
+  return [r(x), r(-z), r(y)]
+}
+
 /** MNI millimetres -> scene coordinates (see data/meshes.json "sceneAxes"). */
 export function mniToScene([x, y, z]: readonly number[]): [number, number, number] {
   return [x, z, -y]

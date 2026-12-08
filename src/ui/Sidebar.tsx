@@ -9,20 +9,18 @@ export function Sidebar() {
   return (
     <nav className="sidebar panel" aria-label="Structures">
       <header className="brand">
-        <span className="brand__mark" aria-hidden />
-        <div>
-          <h1>Deep Brain Atlas</h1>
-          <p>Basal ganglia, internal capsule and thalamus</p>
-        </div>
+        <h1>Deep Brain Atlas</h1>
+        <p>basal ganglia · internal capsule · thalamus</p>
       </header>
       <div className="sidebar__scroll">
         {atlas.groups.map((g) => (
           <section key={g.id} className="group">
-            <h2>{g.name}</h2>
+            <h2 className="caps">{g.name}</h2>
             <ul>
               {structuresInGroup(g.id).map((s) => (
-                <li key={s.id} className="row">
-                  <span className="row__dot" style={{ background: s.color }} aria-hidden />
+                <li key={s.id} className="row" title={s.name}>
+                  <span className="row__swatch" style={{ background: s.color }} aria-hidden />
+                  <span className="row__abbr">{s.abbr}</span>
                   <span className="row__name">{s.name}</span>
                   <span className="row__sides">
                     {sidesOf(s.id).map((side) => {
@@ -40,7 +38,7 @@ export function Sidebar() {
                           onMouseLeave={() => hover(null)}
                           onClick={() => select(active ? null : sel)}
                         >
-                          {side ?? 'view'}
+                          {side ?? '·'}
                         </button>
                       )
                     })}

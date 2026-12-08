@@ -38,6 +38,6 @@ neuroanatomy and stroke teaching. No citations are attached yet. Worth checking 
 
 ## Display conventions
 
-- MRI slices are shown in neurological convention (the patient's left on screen left in the axial
-  view from above). Clinical CT/MRI uses radiological convention (left on the right). Decide which
-  the app should use before M3.
+- Slices use the radiological convention (decided 2026-12-07): axial seen from the feet and coronal
+  from the front, so the patient's left is on the screen's right; sagittal has anterior on the left.
+- Structure colours follow the FreeSurfer look-up table where FreeSurfer has the structure.
