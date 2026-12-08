@@ -9,6 +9,9 @@ import { CameraRig, FOV, HOME_POSITION } from './CameraRig'
 import { Labels } from './Labels'
 import { OrientationMarks } from './OrientationMarks'
 import { SlicePlane } from './SlicePlane'
+import { Territories } from './Territories'
+import { VesselLabels } from './VesselLabels'
+import { Vessels } from './Vessels'
 
 export const BACKGROUND = '#0a0b0d'
 
@@ -35,8 +38,9 @@ function Lighting() {
 }
 
 export function BrainCanvas() {
-  const hovering = useBrainStore((s) => s.hovered !== null)
+  const hovering = useBrainStore((s) => s.hovered !== null || s.arteryHover !== null)
   const select = useBrainStore((s) => s.select)
+  const selectArtery = useBrainStore((s) => s.selectArtery)
   return (
     <div className={hovering ? 'brain-canvas is-hovering' : 'brain-canvas'}>
       <Canvas
@@ -47,16 +51,22 @@ export function BrainCanvas() {
           // Materials carry their own clipping planes (the slice cut).
           gl.localClippingEnabled = true
         }}
-        onPointerMissed={() => select(null)}
+        onPointerMissed={() => {
+          select(null)
+          selectArtery(null)
+        }}
       >
         <color attach="background" args={[BACKGROUND]} />
         <Lighting />
         <CameraRig />
         <Suspense fallback={null}>
           <BrainModel />
+          <Vessels />
+          <Territories />
           <SlicePlane />
           <Labels />
           <OrientationMarks />
+          <VesselLabels />
         </Suspense>
         {/* Anatomical axes: R (+x), S (+y), P (+z) in scene terms. */}
         <GizmoHelper alignment="bottom-left" margin={[400, 80]} renderPriority={2}>

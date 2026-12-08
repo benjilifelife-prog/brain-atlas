@@ -1,4 +1,4 @@
-import { useBrainStore, type SliceMode, type ViewPreset } from '../state/useBrainStore'
+import { useBrainStore, type Layer, type SliceMode, type ViewPreset } from '../state/useBrainStore'
 
 const VIEWS: [ViewPreset, string][] = [
   ['home', 'Home'],
@@ -6,6 +6,11 @@ const VIEWS: [ViewPreset, string][] = [
   ['left', 'Left'],
   ['right', 'Right'],
   ['top', 'Top'],
+]
+
+const LAYERS: [Layer, string][] = [
+  ['anatomy', 'Anatomy'],
+  ['vessels', 'Blood supply'],
 ]
 
 const SLICES: [SliceMode, string][] = [
@@ -28,10 +33,22 @@ export function Toolbar() {
   const cortex = useBrainStore((s) => s.cortex)
   const hidden = useBrainStore((s) => s.cortexHidden)
   const labels = useBrainStore((s) => s.labels)
-  const { requestView, setSlice, setSlicePos, setCortex, toggleHemisphere, toggleLabels } = useBrainStore.getState()
+  const layer = useBrainStore((s) => s.layer)
+  const { setLayer, requestView, setSlice, setSlicePos, setCortex, toggleHemisphere, toggleLabels } = useBrainStore.getState()
 
   return (
     <div className="toolbar panel" role="toolbar" aria-label="View controls">
+      <div className="tool">
+        <span className="caps">Layer</span>
+        <div className="seg">
+          {LAYERS.map(([l, label]) => (
+            <button key={l} type="button" aria-pressed={layer === l} className={layer === l ? 'is-on' : ''} onClick={() => setLayer(l)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="tool">
         <span className="caps">View</span>
         <div className="seg">

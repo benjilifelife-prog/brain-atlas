@@ -1,0 +1,314 @@
+{
+  "territoryFamilies": [
+    {
+      "id": "aca",
+      "name": "Anterior cerebral",
+      "color": "#4da3ff"
+    },
+    {
+      "id": "mca",
+      "name": "Middle cerebral (cortical)",
+      "color": "#ef5b5b"
+    },
+    {
+      "id": "lls",
+      "name": "Lateral lenticulostriate",
+      "color": "#ff9f43"
+    },
+    {
+      "id": "mls",
+      "name": "Medial lenticulostriate",
+      "color": "#2ec4b6"
+    },
+    {
+      "id": "actp",
+      "name": "Anterior choroidal",
+      "color": "#ff6b9d"
+    },
+    {
+      "id": "pctp",
+      "name": "Thalamic perforators and posterior choroidal",
+      "color": "#e8c547"
+    },
+    {
+      "id": "pca",
+      "name": "Posterior cerebral (cortical)",
+      "color": "#46a758"
+    },
+    {
+      "id": "basilar",
+      "name": "Basilar perforators",
+      "color": "#b388ff"
+    },
+    {
+      "id": "sca",
+      "name": "Superior cerebellar",
+      "color": "#a1887f"
+    },
+    {
+      "id": "pica",
+      "name": "Inferior cerebellar",
+      "color": "#78909c"
+    }
+  ],
+  "groups": [
+    {
+      "id": "circle",
+      "name": "Circle of Willis and trunks"
+    },
+    {
+      "id": "cortical",
+      "name": "Cortical branches"
+    },
+    {
+      "id": "perforator",
+      "name": "Deep perforators"
+    }
+  ],
+  "arteries": [
+    {
+      "id": "ica",
+      "name": "Internal carotid artery",
+      "abbr": "ICA",
+      "group": "circle",
+      "kind": "atlas",
+      "territories": [
+        "aca",
+        "mca",
+        "lls",
+        "mls",
+        "actp"
+      ],
+      "summary": "Carries most of the blood to each cerebral hemisphere. It enters the skull, gives off the ophthalmic, posterior communicating and anterior choroidal arteries, and ends by splitting into the anterior and middle cerebral arteries.",
+      "occlusion": "If the circle of Willis cannot make up the flow, occlusion infarcts the territories of both the middle and anterior cerebral arteries: weakness and numbness of the opposite side, aphasia or neglect, gaze deviation. Brief monocular blindness (amaurosis fugax, from the ophthalmic branch) can come first as a warning.",
+      "verified": false
+    },
+    {
+      "id": "a1",
+      "name": "Anterior cerebral artery, A1 segment",
+      "abbr": "A1",
+      "group": "circle",
+      "kind": "atlas",
+      "territories": [
+        "mls",
+        "aca"
+      ],
+      "summary": "The horizontal stretch of the anterior cerebral artery from the carotid end to the anterior communicating artery, which joins left and right. The medial lenticulostriate arteries arise here.",
+      "occlusion": "Often tolerated, because the anterior communicating artery fills the anterior cerebral artery from the other side. The anterior communicating artery here is the most common site of intracranial aneurysm.",
+      "verified": false
+    },
+    {
+      "id": "aca",
+      "name": "Anterior cerebral artery, A2 and beyond",
+      "abbr": "ACA",
+      "group": "cortical",
+      "kind": "atlas",
+      "territories": [
+        "aca"
+      ],
+      "summary": "The two anterior cerebral arteries run up side by side between the hemispheres and arch back over the corpus callosum (pericallosal and callosomarginal branches), supplying the medial frontal and parietal lobes. Here the left and right arteries lie too close together for the atlas to separate them.",
+      "occlusion": "Weakness and numbness of the opposite leg more than the arm (the leg area of motor cortex lies on the medial surface), apathy, and urinary incontinence. Both sides together can cause akinetic mutism.",
+      "verified": false
+    },
+    {
+      "id": "m1",
+      "name": "Middle cerebral artery, M1 segment",
+      "abbr": "M1",
+      "group": "circle",
+      "kind": "atlas",
+      "territories": [
+        "mca",
+        "lls"
+      ],
+      "summary": "The horizontal trunk of the middle cerebral artery, running out from the carotid end toward the insula. The lenticulostriate arteries leave its upper surface at right angles.",
+      "occlusion": "The classic large-vessel stroke: weakness and numbness of the opposite face and arm more than the leg, eyes deviated toward the lesion, aphasia if the dominant hemisphere is hit or neglect if not. Because the lenticulostriates arise here, the basal ganglia and internal capsule infarct as well. The main target of mechanical thrombectomy.",
+      "verified": false
+    },
+    {
+      "id": "mca",
+      "name": "Middle cerebral artery, M2 and beyond",
+      "abbr": "MCA",
+      "group": "cortical",
+      "kind": "atlas",
+      "territories": [
+        "mca"
+      ],
+      "summary": "The superior and inferior divisions loop over the insula and fan out across the lateral surface of the hemisphere.",
+      "occlusion": "Superior division: weakness of the face and arm, and expressive (Broca) aphasia in the dominant hemisphere. Inferior division: receptive (Wernicke) aphasia or neglect, and a visual field cut. The deep structures are spared, because their supply leaves upstream on M1.",
+      "verified": false
+    },
+    {
+      "id": "pcomm",
+      "name": "Posterior communicating artery",
+      "abbr": "PComm",
+      "group": "circle",
+      "kind": "atlas",
+      "territories": [
+        "pctp"
+      ],
+      "summary": "Links the carotid system to the posterior cerebral artery on each side, closing the circle of Willis. Often thin, and sometimes it is the main origin of the posterior cerebral artery (a fetal-type variant). Too thin to pass the atlas threshold, so here it is traced along the probability ridge between its two ends. The tuberothalamic artery arises from it.",
+      "occlusion": "Rarely occluded alone. An aneurysm at its origin can press on the third cranial nerve, causing a painful third nerve palsy with a dilated pupil.",
+      "verified": false
+    },
+    {
+      "id": "basilar",
+      "name": "Basilar artery",
+      "abbr": "BA",
+      "group": "circle",
+      "kind": "atlas",
+      "territories": [
+        "basilar",
+        "sca",
+        "pca",
+        "pctp"
+      ],
+      "summary": "Formed where the two vertebral arteries join in front of the brainstem. It feeds the pons through paramedian perforators and ends by dividing into the two posterior cerebral arteries.",
+      "occlusion": "Often catastrophic: coma, or locked-in syndrome (an infarct of the base of the pons leaves the patient aware but able to move only the eyes vertically). A clot at the tip ('top of the basilar') infarcts both thalami and the midbrain: drowsiness, vertical gaze palsy and memory loss.",
+      "verified": false
+    },
+    {
+      "id": "p1",
+      "name": "Posterior cerebral artery, P1 segment",
+      "abbr": "P1",
+      "group": "circle",
+      "kind": "atlas",
+      "territories": [
+        "pctp",
+        "pca"
+      ],
+      "summary": "From the basilar tip to the junction with the posterior communicating artery. The paramedian thalamic and midbrain perforators arise here.",
+      "occlusion": "Infarcts the medial thalamus and midbrain as well as the posterior cerebral cortex. In some people a single trunk from one P1, the artery of Percheron, supplies both medial thalami, so one blockage infarcts both.",
+      "verified": false
+    },
+    {
+      "id": "p2",
+      "name": "Posterior cerebral artery, P2 and beyond",
+      "abbr": "P2",
+      "group": "circle",
+      "kind": "atlas",
+      "territories": [
+        "pca",
+        "pctp"
+      ],
+      "summary": "Wraps around the midbrain toward the back of the brain, giving off the thalamogeniculate and posterior choroidal arteries, then ends in calcarine, parieto-occipital and temporal branches to the occipital lobe. The atlas shows only the course around the midbrain: the cortical branches vary so much between people that they fade out of a 544-scan average.",
+      "occlusion": "Loss of the opposite visual field (homonymous hemianopia, often sparing central vision), with a lateral thalamic infarct if the thalamogeniculate branches are cut off. On the dominant side, together with the splenium of the corpus callosum: alexia without agraphia (the patient can write but not read).",
+      "verified": false
+    },
+    {
+      "id": "lls",
+      "name": "Lateral lenticulostriate arteries",
+      "abbr": "LLS",
+      "group": "perforator",
+      "kind": "schematic",
+      "territories": [
+        "lls"
+      ],
+      "summary": "Several thin end-arteries that leave the top of M1 at right angles and climb through the putamen and pallidum to the internal capsule and caudate body. They have no collaterals. Too small for any MRA atlas: drawn as schematic courses from the real M1 to points inside the real lateral lenticulostriate territory.",
+      "occlusion": "Chronic hypertension thickens their walls (lipohyalinosis). Blocking one gives a lacunar infarct, most often pure motor stroke from the posterior limb of the internal capsule. Rupture causes hypertensive putaminal haemorrhage; Charcot called one of them 'the artery of cerebral haemorrhage'.",
+      "verified": false
+    },
+    {
+      "id": "mls",
+      "name": "Medial lenticulostriate arteries",
+      "abbr": "MLS",
+      "group": "perforator",
+      "kind": "schematic",
+      "territories": [
+        "mls"
+      ],
+      "summary": "Small perforators from A1 and the start of M1 to the anterior striatum, anterior pallidum and anterior limb of the internal capsule. Drawn as schematic courses from the real A1 into the real medial lenticulostriate territory.",
+      "occlusion": "Small infarcts of the caudate head and anterior limb: abulia and behavioural change more than weakness.",
+      "verified": false
+    },
+    {
+      "id": "heubner",
+      "name": "Recurrent artery of Heubner",
+      "abbr": "RAH",
+      "group": "perforator",
+      "kind": "schematic",
+      "territories": [
+        "mls"
+      ],
+      "summary": "Arises near the A1–A2 junction and doubles back along A1 and M1 before entering the brain to supply the caudate head, anterior putamen and anterior limb of the internal capsule. Drawn schematically.",
+      "occlusion": "Weakness of the opposite face and arm with abulia. It can be injured in surgery on anterior communicating aneurysms.",
+      "verified": false
+    },
+    {
+      "id": "achoroidal",
+      "name": "Anterior choroidal artery",
+      "abbr": "AChA",
+      "group": "perforator",
+      "kind": "schematic",
+      "territories": [
+        "actp"
+      ],
+      "summary": "Leaves the internal carotid just before its end and runs back along the optic tract to the lower posterior limb of the internal capsule, the internal pallidum, the lateral geniculate body and the choroid plexus of the temporal horn. Drawn schematically from the real ICA. The atlas's label for this territory also includes some thalamic perforator territory.",
+      "occlusion": "Anterior choroidal syndrome: the triad of weakness and numbness of the opposite side with loss of the opposite visual field.",
+      "verified": false
+    },
+    {
+      "id": "paramedian",
+      "name": "Paramedian thalamic (thalamoperforating) arteries",
+      "abbr": "ThP",
+      "group": "perforator",
+      "kind": "schematic",
+      "territories": [
+        "pctp"
+      ],
+      "targets": [
+        "thalamus-dorsoanterior"
+      ],
+      "summary": "From P1 up into the medial thalamus (mediodorsal and intralaminar nuclei). Drawn schematically. The territory atlas groups all the thalamic perforators into one territory.",
+      "occlusion": "Sudden drowsiness or coma, vertical gaze palsy and memory loss. Bilateral when a single artery of Percheron supplies both sides.",
+      "verified": false
+    },
+    {
+      "id": "tuberothalamic",
+      "name": "Tuberothalamic (polar) artery",
+      "abbr": "TTh",
+      "group": "perforator",
+      "kind": "schematic",
+      "territories": [
+        "pctp"
+      ],
+      "targets": [
+        "thalamus-ventroanterior"
+      ],
+      "summary": "From the posterior communicating artery into the anterior thalamus. Absent in about a third of people, when paramedian arteries take over. Drawn schematically.",
+      "occlusion": "Apathy, personality change and memory loss, sometimes mistaken for dementia.",
+      "verified": false
+    },
+    {
+      "id": "thalamogeniculate",
+      "name": "Thalamogeniculate (inferolateral) arteries",
+      "abbr": "TG",
+      "group": "perforator",
+      "kind": "schematic",
+      "territories": [
+        "pctp"
+      ],
+      "targets": [
+        "thalamus-ventroposterior"
+      ],
+      "summary": "Several branches from P2 into the ventral posterior nuclei (VPL and VPM), the sensory relay. Drawn schematically.",
+      "occlusion": "Pure sensory stroke: numbness of the opposite face, arm and leg. Weeks later some patients develop central post-stroke pain (Dejerine–Roussy syndrome). Also hemiataxia.",
+      "verified": false
+    },
+    {
+      "id": "pchoroidal",
+      "name": "Posterior choroidal arteries",
+      "abbr": "PChA",
+      "group": "perforator",
+      "kind": "schematic",
+      "territories": [
+        "pctp"
+      ],
+      "targets": [
+        "thalamus-dorsoposterior"
+      ],
+      "summary": "Medial and lateral branches from P2 to the pulvinar, the geniculate bodies and the choroid plexus of the third and lateral ventricles. Drawn schematically.",
+      "occlusion": "Visual field defects, such as a wedge-shaped sector loss from the lateral geniculate body.",
+      "verified": false
+    }
+  ]
+}

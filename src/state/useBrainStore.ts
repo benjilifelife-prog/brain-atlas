@@ -1,6 +1,9 @@
 import { create } from 'zustand'
 import type { Side } from '../data/atlas'
 
+/** Which story the scene tells: the nuclei themselves, or the arteries that feed them. */
+export type Layer = 'anatomy' | 'vessels'
+
 export type SliceMode = 'off' | 'axial' | 'coronal' | 'sagittal'
 export type ViewPreset = 'home' | 'front' | 'left' | 'top' | 'right' | 'bottom'
 
@@ -10,6 +13,12 @@ export interface Selection {
 }
 
 interface BrainState {
+  layer: Layer
+  /** The selected or hovered artery (blood-supply layer). Same shape as a structure selection. */
+  artery: Selection | null
+  arteryHover: Selection | null
+  /** Territory key ("lls-L", ...) under the pointer on the slice, blood-supply layer. */
+  territoryHover: string | null
   selected: Selection | null
   hovered: Selection | null
   /** Bumped to ask the camera to fly to a preset even when the preset is unchanged. */
@@ -23,6 +32,10 @@ interface BrainState {
   labels: boolean
   /** MNI mm under the pointer, for the status bar readout. */
   cursor: [number, number, number] | null
+  setLayer: (layer: Layer) => void
+  selectArtery: (s: Selection | null) => void
+  hoverArtery: (s: Selection | null) => void
+  hoverTerritory: (t: string | null) => void
   select: (s: Selection | null) => void
   hover: (s: Selection | null) => void
   requestView: (preset: ViewPreset) => void
@@ -35,6 +48,10 @@ interface BrainState {
 }
 
 export const useBrainStore = create<BrainState>((set) => ({
+  layer: 'anatomy',
+  artery: null,
+  arteryHover: null,
+  territoryHover: null,
   selected: null,
   hovered: null,
   viewRequest: { preset: 'home', n: 0 },
@@ -45,6 +62,10 @@ export const useBrainStore = create<BrainState>((set) => ({
   cortexHidden: { L: false, R: false },
   labels: true,
   cursor: null,
+  setLayer: (layer) => set({ layer, selected: null, hovered: null, artery: null, arteryHover: null }),
+  selectArtery: (artery) => set({ artery }),
+  hoverArtery: (arteryHover) => set({ arteryHover }),
+  hoverTerritory: (territoryHover) => set({ territoryHover }),
   select: (selected) => set({ selected }),
   hover: (hovered) => set({ hovered }),
   requestView: (preset) => set((s) => ({ selected: null, viewRequest: { preset, n: s.viewRequest.n + 1 } })),

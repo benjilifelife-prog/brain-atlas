@@ -26,4 +26,18 @@ for f in tpl-MNI152NLin2009cAsym_res-01_T1w.nii.gz \
          template_description.json LICENSE; do
   curl -sSfL -o "$f" "$T/$f"
 done
+# Statistical atlas of cerebral arteries (Mouches & Forkert 2019), CC0. figshare collection 4215089.
+curl -sSfL -o vesselProbabilities.nii.gz https://ndownloader.figshare.com/files/14460467
+curl -sSfL -o vesselRadius.nii.gz https://ndownloader.figshare.com/files/14475920
+
+# Digital 3D Brain MRI Arterial Territories Atlas (Liu et al. 2023), CC BY-SA 4.0, from the authors' GitHub
+# (the NITRC copy needs a login). FSL 182x218x182 grid.
+L=https://raw.githubusercontent.com/Chin-Fu-Liu/Arterial_Atlas/main/data
+curl -sSfL -o ArterialAtlas.nii "$L/Atlas_182/ArterialAtlas.nii"
+curl -sSfL -o ArterialAtlas_level2.nii "$L/Atlas_182/ArterialAtlas_level2.nii"
+curl -sSfL -o ArterialAtlasLabels.txt "$L/ArterialAtlasLables.txt"
+
+# TemplateFlow's ANTs transform from MNI152NLin6Asym (FSL) to MNI152NLin2009cAsym (~200 MB).
+curl -sSfL -o xfm_NLin6_to_2009c.h5 "$T/tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5"
+
 echo "done: $(ls | wc -l) files in $(pwd)"

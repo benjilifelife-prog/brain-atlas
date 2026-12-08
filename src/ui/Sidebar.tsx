@@ -1,11 +1,13 @@
 import { atlas, sidesOf, structuresInGroup } from '../data/atlas'
 import { sameSelection, useBrainStore } from '../state/useBrainStore'
+import { ArteryList } from './ArteryList'
 
 export function Sidebar() {
   const selected = useBrainStore((s) => s.selected)
   const hovered = useBrainStore((s) => s.hovered)
   const select = useBrainStore((s) => s.select)
   const hover = useBrainStore((s) => s.hover)
+  const layer = useBrainStore((s) => s.layer)
   return (
     <nav className="sidebar panel" aria-label="Structures">
       <header className="brand">
@@ -13,7 +15,10 @@ export function Sidebar() {
         <p>basal ganglia · internal capsule · thalamus</p>
       </header>
       <div className="sidebar__scroll">
-        {atlas.groups.map((g) => (
+        {layer === 'vessels' ? (
+          <ArteryList />
+        ) : (
+          atlas.groups.map((g) => (
           <section key={g.id} className="group">
             <h2 className="caps">{g.name}</h2>
             <ul>
@@ -47,7 +52,8 @@ export function Sidebar() {
               ))}
             </ul>
           </section>
-        ))}
+          ))
+        )}
       </div>
     </nav>
   )

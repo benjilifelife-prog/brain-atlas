@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { meshMeta, structureById } from '../data/atlas'
+import { arteryById, familyById } from '../data/vessels'
 import { useBrainStore } from '../state/useBrainStore'
 
 // Fixed width with figure spaces, so the readout does not jitter as the pointer moves.
@@ -9,6 +10,11 @@ const fmt = (v: number) => ((v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1)).pad
 export function StatusBar() {
   const cursor = useBrainStore((s) => s.cursor)
   const hovered = useBrainStore((s) => s.hovered)
+  const arteryHover = useBrainStore((s) => s.arteryHover)
+  const territoryHover = useBrainStore((s) => s.territoryHover)
+  const layer = useBrainStore((s) => s.layer)
+  const art = arteryHover ? arteryById.get(arteryHover.id) : undefined
+  const fam = territoryHover ? familyById.get(territoryHover.replace(/-[LR]$/, '')) : undefined
   const slice = useBrainStore((s) => s.slice)
   const pos = useBrainStore((s) => (s.slice === 'off' ? null : s.slicePos[s.slice]))
   const [credits, setCredits] = useState(false)
@@ -26,7 +32,16 @@ export function StatusBar() {
           mm
         </span>
         <span>
-          {h ? (
+          {art ? (
+            <>
+              <strong>{art.abbr}</strong> {art.name}
+              {arteryHover?.side ? ` (${arteryHover.side})` : ''}
+            </>
+          ) : fam ? (
+            <>
+              territory <strong>{fam.name}</strong> ({territoryHover!.slice(-1)})
+            </>
+          ) : h ? (
             <>
               <strong>{h.abbr}</strong> {h.name}
               {hovered?.side ? ` (${hovered.side})` : ''}
@@ -37,6 +52,9 @@ export function StatusBar() {
         </span>
         <span>
           slice <strong>{slice === 'off' ? 'off' : `${slice} ${axis} = ${pos! >= 0 ? '+' : ''}${pos} mm`}</strong>
+        </span>
+        <span>
+          layer <strong>{layer === 'vessels' ? 'blood supply' : 'anatomy'}</strong>
         </span>
         <span className="statusbar__grow">radiological convention · patient left on screen right</span>
         <button type="button" onClick={() => setCredits(!credits)} aria-expanded={credits}>
@@ -66,6 +84,15 @@ export function StatusBar() {
             <li>
               <strong>Internal capsule:</strong> derived here from ICBM 2009c white matter between the lentiform nucleus and
               the caudate and thalamus.
+            </li>
+            <li>
+              <strong>Arteries:</strong> statistical atlas of cerebral arteries from 544 MRAs (Mouches &amp; Forkert,{' '}
+              <em>Sci Data</em> 2019), CC0. Perforators are schematic courses between real origins and real territories.
+            </li>
+            <li>
+              <strong>Territories:</strong> Digital 3D Brain MRI Arterial Territories Atlas, from 1,298 stroke patients (Liu
+              et al., <em>Sci Data</em> 2023), CC BY-SA 4.0. Both arterial atlases were moved from MNI152NLin6Asym to 2009c
+              with TemplateFlow's ANTs transform.
             </li>
             <li>
               <strong>Colours:</strong> after the FreeSurfer colour look-up table.

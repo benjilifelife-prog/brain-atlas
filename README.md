@@ -21,13 +21,28 @@ npm run dev
 - Axial, coronal and sagittal MRI slices: the meshes are cut at the plane and the cut face shows the
   ICBM 2009c T1 image with the structures tinted.
 - Glass, solid or hidden cortex; either hemisphere can be hidden.
+- Slices follow the radiological convention (patient's left on screen right), with R/L/A/P/S/I marks,
+  and a status bar shows the MNI coordinate and structure under the pointer.
+
+## Blood supply (M2)
+
+- **Arteries** from a statistical MRA atlas of 544 healthy people: both internal carotids, A1 and
+  the anterior cerebral arteries, M1 and the middle cerebral branches, posterior communicating,
+  basilar, P1 and P2. These are real centrelines with the mean radius at each point.
+- **Deep perforators** (lateral and medial lenticulostriates, Heubner, anterior choroidal, the
+  thalamic perforators) are far below MRA resolution. They are drawn as schematic courses from the
+  real parent vessel into the real territory, and labelled as such.
+- Click an artery to see its **territory** (from a map of where strokes landed in 1,298 patients) and
+  the deep structures inside it, with the percentage of each.
+- On an MRI slice, the Blood supply layer shows the classic **territory map** on the real scan.
 
 ## Rebuilding the meshes
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install nibabel scikit-image scipy numpy trimesh fast-simplification matplotlib
 tools/atlas/fetch_atlases.sh       # downloads the atlases into tools/atlas/raw (git-ignored)
-npm run atlas                      # writes public/meshes/brain.glb, public/volumes/*.bin, data/meshes.json
+.venv/bin/pip install antspyx skan # for the arteries
+npm run atlas                      # meshes, MRI and label volumes, registration, arteries and territories
 .venv/bin/python tools/atlas/qc_slices.py   # outlines over the MRI, for checking by eye
 ```
 
@@ -39,6 +54,12 @@ npm run atlas                      # writes public/meshes/brain.glb, public/volu
 | Thalamus, hippocampus, amygdala | Melbourne Subcortex Atlas (Tian et al., *Nature Neuroscience* 2020) | Free use with citation |
 | Cortex, ventricles, MRI slices | ICBM 152 Nonlinear Asymmetric 2009c (Fonov et al., *NeuroImage* 2011), via TemplateFlow | Permissive, with the McGill copyright notice |
 | Internal capsule | Derived here from the above (see `tools/atlas/build_meshes.py`) | — |
+| Arteries | Statistical atlas of cerebral arteries (Mouches & Forkert, *Scientific Data* 2019) | CC0 |
+| Arterial territories | Digital 3D Brain MRI Arterial Territories Atlas (Liu et al., *Scientific Data* 2023) | CC BY-SA 4.0 |
+
+The territory meshes and `public/volumes/territories.bin` are adapted from the Liu et al. atlas
+and are shared under the same CC BY-SA 4.0 licence. Both arterial atlases were moved from
+MNI152NLin6Asym into 2009c with TemplateFlow's ANTs transform (`tools/atlas/register_nlin6.py`).
 
 ICBM 2009c: Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal
 Neurological Institute, McGill University.

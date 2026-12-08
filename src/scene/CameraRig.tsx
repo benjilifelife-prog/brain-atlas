@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Box3, type Mesh, Sphere, Vector3 } from 'three'
 import { meshName, sidesOf } from '../data/atlas'
+import { arterySides } from '../data/vessels'
 import { useBrainStore, type ViewPreset } from '../state/useBrainStore'
 
 export const FOV = 32
@@ -46,7 +47,10 @@ export function CameraRig() {
   const ref = useRef<CameraControls>(null)
   const scene = useThree((s) => s.scene)
   const size = useThree((s) => s.size)
-  const selected = useBrainStore((s) => s.selected)
+  const structure = useBrainStore((s) => s.selected)
+  const artery = useBrainStore((s) => s.artery)
+  const selected = artery ?? structure
+  const objectPrefix = artery ? 'vessel-' : ''
   const viewRequest = useBrainStore((s) => s.viewRequest)
 
   // View presets (also the first frame, without animation).
@@ -74,7 +78,8 @@ export function CameraRig() {
       return
     }
     const box = new Box3()
-    const names = selected.side ? [meshName(selected.id, selected.side)] : sidesOf(selected.id).map((s) => meshName(selected.id, s))
+    const sides = selected.side ? [selected.side] : artery ? arterySides(selected.id) : sidesOf(selected.id)
+    const names = sides.map((s) => objectPrefix + meshName(selected.id, s))
     for (const n of names) {
       const m = scene.getObjectByName(n) as Mesh | undefined
       if (m) box.expandByObject(m)
@@ -86,7 +91,7 @@ export function CameraRig() {
     const eye = sphere.center.clone().addScaledVector(dir, dist)
     void c.setLookAt(eye.x, eye.y, eye.z, sphere.center.x, sphere.center.y, sphere.center.z, true)
     void c.setFocalOffset(focalShift(dist, size.width, size.height, true), 0, 0, true)
-  }, [selected, scene, size])
+  }, [selected, scene, size, artery, objectPrefix])
 
   return <CameraControls ref={ref} makeDefault minDistance={25} maxDistance={600} smoothTime={0.45} draggingSmoothTime={0.08} />
 }

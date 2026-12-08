@@ -15,13 +15,32 @@ import {
 } from 'three'
 import type { ThreeEvent } from '@react-three/fiber'
 import { meshMeta, mniToScene, parseMeshName, sceneToMni, structureById } from '../data/atlas'
-import { sameSelection, useBrainStore } from '../state/useBrainStore'
+import { arterySides, familyById, territoryKeys, vessels } from '../data/vessels'
+import { sameSelection, useBrainStore, type Selection } from '../state/useBrainStore'
 
 const BASE = import.meta.env.BASE_URL
 const { dims, originMni, labels } = meshMeta.volume
 
-/** Label volume kept on the CPU too, so the slice can say what is under the pointer. */
+/** Label volumes kept on the CPU too, so the slice can say what is under the pointer. */
 let labelData: Uint8Array | null = null
+let territoryData: Uint8Array | null = null
+
+/**
+ * Clicking a territory on the slice selects the artery that owns it. The thalamic
+ * perforator territory has several owners; P1 is the parent of the paramedian ones.
+ */
+const TERRITORY_OWNER: Record<string, string> = {
+  aca: 'aca', mca: 'mca', lls: 'lls', mls: 'mls', actp: 'achoroidal', pctp: 'p1',
+  pca: 'p2', basilar: 'basilar', sca: 'basilar', pica: 'basilar',
+}
+
+export function territoryAt(mni: readonly number[]): string | null {
+  if (!territoryData) return null
+  const [i, j, k] = mni.map((v, a) => Math.round(v - originMni[a]))
+  if (i < 0 || j < 0 || k < 0 || i >= dims[0] || j >= dims[1] || k >= dims[2]) return null
+  const n = territoryData[i + dims[0] * (j + dims[1] * k)]
+  return n ? vessels.territoryLabels[n - 1] : null
+}
 
 export function labelAt(mni: readonly number[]): { id: string; side: 'L' | 'R' | null } | null {
   if (!labelData) return null
@@ -41,6 +60,23 @@ async function loadVolume(url: string, filter: typeof LinearFilter | typeof Near
   tex.minFilter = filter
   tex.magFilter = filter
   tex.unpackAlignment = 1
+  tex.needsUpdate = true
+  return tex
+}
+
+/** Territory value n -> its family colour; alpha marks the selected artery's territories. */
+function makeTerritoryPalette(active: string[] | null): DataTexture {
+  const px = new Uint8Array(256 * 4)
+  const c = new Color()
+  vessels.territoryLabels.forEach((key, i) => {
+    c.set(familyById.get(key.replace(/-[LR]$/, ''))?.color ?? '#ffffff')
+    const o = (i + 1) * 4
+    px[o] = c.r * 255
+    px[o + 1] = c.g * 255
+    px[o + 2] = c.b * 255
+    px[o + 3] = active === null || active.includes(key) ? 255 : 0
+  })
+  const tex = new DataTexture(px, 256, 1, RGBAFormat)
   tex.needsUpdate = true
   return tex
 }
@@ -96,7 +132,7 @@ const fragmentShader = /* glsl */ `
       vec4 p = texture(uPalette, vec2((label + 0.5) / 256.0, 0.5));
       // Tint the MRI rather than paint over it, so the real grey-white contrast shows through.
       vec3 tint = pow(p.rgb, vec3(2.2)) * (0.25 + 0.9 * pow(g, 2.2));
-      col = mix(col, tint, uOverlay * (0.25 + 0.6 * p.a));
+      col = mix(col, tint, uOverlay * (0.08 + 0.77 * p.a));
     }
     fragColor = vec4(col, 1.0);
   }
@@ -112,7 +148,20 @@ export function SlicePlane() {
   const pos = useBrainStore((s) => (s.slice === 'off' ? 0 : s.slicePos[s.slice]))
   const selectedId = useBrainStore((s) => s.selected?.id ?? null)
   const overlay = useBrainStore((s) => s.labels)
+  const layer = useBrainStore((s) => s.layer)
+  const artery = useBrainStore((s) => s.artery)
   const [textures, setTextures] = useState<{ t1: Data3DTexture; labels: Data3DTexture } | null>(null)
+  const [territoryTex, setTerritoryTex] = useState<Data3DTexture | null>(null)
+
+  useEffect(() => {
+    if (slice === 'off' || layer !== 'vessels' || territoryTex) return
+    loadVolume(`${BASE}volumes/territories.bin`, NearestFilter)
+      .then((t) => {
+        territoryData = t.image.data as Uint8Array
+        setTerritoryTex(t)
+      })
+      .catch((err) => console.error('[brain-atlas] territory volume', err))
+  }, [slice, layer, territoryTex])
 
   useEffect(() => {
     if (slice === 'off' || textures) return
@@ -128,7 +177,12 @@ export function SlicePlane() {
     }
   }, [slice, textures])
 
-  const palette = useMemo(() => makePalette(selectedId), [selectedId])
+  const showTerritories = layer === 'vessels' && territoryTex !== null
+  const activeTerritories = useMemo(() => (artery ? territoryKeys(artery.id, artery.side) : null), [artery])
+  const palette = useMemo(
+    () => (showTerritories ? makeTerritoryPalette(activeTerritories) : makePalette(selectedId)),
+    [showTerritories, activeTerritories, selectedId],
+  )
   const material = useMemo(() => {
     if (!textures) return null
     return new ShaderMaterial({
@@ -149,10 +203,12 @@ export function SlicePlane() {
   }, [textures])
 
   useEffect(() => {
-    if (!material) return
+    if (!material || !textures) return
     material.uniforms.uPalette.value = palette
-    material.uniforms.uOverlay.value = overlay ? 1 : 0
-  }, [material, palette, overlay])
+    material.uniforms.uLabels.value = showTerritories ? territoryTex : textures.labels
+    // Territories cover the whole slice, so they are tinted more lightly than the small nuclei.
+    material.uniforms.uOverlay.value = overlay ? (showTerritories ? 0.62 : 1) : 0
+  }, [material, palette, overlay, showTerritories, territoryTex, textures])
 
   if (slice === 'off' || !material) return null
 
@@ -188,6 +244,11 @@ export function SlicePlane() {
         const mni = sceneToMni(e.point.x, e.point.y, e.point.z)
         const st = useBrainStore.getState()
         st.setCursor(mni)
+        if (st.layer === 'vessels') {
+          const t = territoryAt(mni)
+          if (t !== st.territoryHover) st.hoverTerritory(t)
+          return
+        }
         const hit = labelAt(mni)
         if (!sameSelection(st.hovered, hit)) st.hover(hit)
       }}
@@ -195,11 +256,24 @@ export function SlicePlane() {
         const st = useBrainStore.getState()
         st.setCursor(null)
         st.hover(null)
+        st.hoverTerritory(null)
       }}
       onClick={(e: ThreeEvent<MouseEvent>) => {
         e.stopPropagation()
-        const hit = labelAt(sceneToMni(e.point.x, e.point.y, e.point.z))
+        const mni = sceneToMni(e.point.x, e.point.y, e.point.z)
         const st = useBrainStore.getState()
+        if (st.layer === 'vessels') {
+          const t = territoryAt(mni)
+          let owner: Selection | null = null
+          if (t) {
+            const id = TERRITORY_OWNER[t.replace(/-[LR]$/, '')]
+            // The ACA beyond A1 and the basilar are drawn as single midline vessels.
+            owner = { id, side: arterySides(id)[0] === null ? null : t.endsWith('-L') ? 'L' : 'R' }
+          }
+          st.selectArtery(owner && !sameSelection(st.artery, owner) ? owner : null)
+          return
+        }
+        const hit = labelAt(mni)
         st.select(hit && !sameSelection(st.selected, hit) ? hit : null)
       }}
     >

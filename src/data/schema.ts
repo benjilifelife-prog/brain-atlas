@@ -48,3 +48,42 @@ export const MeshMetaSchema = z.object({
 export type Group = z.infer<typeof GroupSchema>
 export type Structure = z.infer<typeof StructureSchema>
 export type MeshMeta = z.infer<typeof MeshMetaSchema>
+
+export const ArteriesSchema = z.object({
+  territoryFamilies: z.array(z.object({ id: z.string(), name: z.string(), color: hex })),
+  groups: z.array(z.object({ id: z.string(), name: z.string() })),
+  arteries: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      abbr: z.string(),
+      group: z.string(),
+      /** "atlas": centreline from the MRA atlas. "schematic": course drawn between a real origin and a real territory. */
+      kind: z.enum(['atlas', 'schematic']),
+      territories: z.array(z.string()),
+      targets: z.array(z.string()).optional(),
+      summary: z.string(),
+      occlusion: z.string(),
+      verified: z.boolean(),
+    }),
+  ),
+})
+
+export const VesselsSchema = z.object({
+  space: z.string(),
+  sources: z.record(z.string(), z.string()),
+  pcommMedianProbabilityPct: z.record(z.string(), z.number()),
+  territoryLabels: z.array(z.string()),
+  coverage: z.record(z.string(), z.record(z.string(), z.number())),
+  paths: z.array(
+    z.object({
+      artery: z.string(),
+      kind: z.enum(['atlas', 'schematic']),
+      points: z.array(z.tuple([z.number(), z.number(), z.number()])),
+      radii: z.array(z.number()),
+    }),
+  ),
+})
+
+export type Artery = z.infer<typeof ArteriesSchema>['arteries'][number]
+export type VesselPath = z.infer<typeof VesselsSchema>['paths'][number]

@@ -1,4 +1,5 @@
 import { BrainCanvas } from './scene/BrainCanvas'
+import { ArteryCard } from './ui/ArteryCard'
 import { InfoCard } from './ui/InfoCard'
 import { Sidebar } from './ui/Sidebar'
 import { StatusBar } from './ui/StatusBar'
@@ -11,6 +12,7 @@ export function App() {
       <Sidebar />
       <Toolbar />
       <InfoCard />
+      <ArteryCard />
       <StatusBar />
     </div>
   )

@@ -51,7 +51,8 @@ export function Labels() {
   const selected = useBrainStore((s) => s.selected)
   const sel = selected && selected.id !== 'cortex' ? selected : null
   const hov = hovered && !sameSelection(hovered, sel) ? hovered : null
-  const keyVisible = show && !sel && slice === 'off'
+  const layer = useBrainStore((s) => s.layer)
+  const keyVisible = show && !sel && slice === 'off' && layer === 'anatomy'
   return (
     <>
       {KEY.map((k) => (
