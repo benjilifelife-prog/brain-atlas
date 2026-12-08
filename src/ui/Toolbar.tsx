@@ -1,0 +1,118 @@
+import { useBrainStore, type SliceMode, type ViewPreset } from '../state/useBrainStore'
+
+const VIEWS: [ViewPreset, string][] = [
+  ['home', 'Home'],
+  ['front', 'Front'],
+  ['left', 'Left'],
+  ['right', 'Right'],
+  ['top', 'Top'],
+]
+
+const SLICES: [SliceMode, string][] = [
+  ['off', 'Off'],
+  ['axial', 'Axial'],
+  ['coronal', 'Coronal'],
+  ['sagittal', 'Sagittal'],
+]
+
+/** The range each slice can travel, MNI mm, and the camera that looks at its cut face. */
+const SLICE_RANGE: Record<Exclude<SliceMode, 'off'>, { min: number; max: number; view: ViewPreset; axis: string }> = {
+  axial: { min: -40, max: 60, view: 'top', axis: 'z' },
+  coronal: { min: -70, max: 50, view: 'front', axis: 'y' },
+  sagittal: { min: -60, max: 60, view: 'right', axis: 'x' },
+}
+
+export function Toolbar() {
+  const slice = useBrainStore((s) => s.slice)
+  const slicePos = useBrainStore((s) => s.slicePos)
+  const cortex = useBrainStore((s) => s.cortex)
+  const hidden = useBrainStore((s) => s.cortexHidden)
+  const labels = useBrainStore((s) => s.labels)
+  const { requestView, setSlice, setSlicePos, setCortex, toggleHemisphere, toggleLabels } = useBrainStore.getState()
+
+  return (
+    <div className="toolbar panel" role="toolbar" aria-label="View controls">
+      <div className="tool">
+        <span className="tool__label">View</span>
+        <div className="seg">
+          {VIEWS.map(([v, label]) => (
+            <button key={v} type="button" onClick={() => requestView(v)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="tool">
+        <span className="tool__label">MRI slice</span>
+        <div className="seg">
+          {SLICES.map(([m, label]) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={slice === m}
+              className={slice === m ? 'is-on' : ''}
+              onClick={() => {
+                setSlice(m)
+                if (m !== 'off') requestView(SLICE_RANGE[m].view)
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {slice !== 'off' && (
+          <label className="slider">
+            <input
+              type="range"
+              min={SLICE_RANGE[slice].min}
+              max={SLICE_RANGE[slice].max}
+              step={1}
+              value={slicePos[slice]}
+              onChange={(e) => setSlicePos(slice, Number(e.target.value))}
+              aria-label={`${slice} slice position`}
+            />
+            <span className="slider__value">
+              {SLICE_RANGE[slice].axis} = {slicePos[slice] > 0 ? '+' : ''}
+              {slicePos[slice]} mm
+            </span>
+          </label>
+        )}
+      </div>
+
+      <div className="tool">
+        <span className="tool__label">Cortex</span>
+        <div className="seg">
+          {(['glass', 'solid', 'hidden'] as const).map((c) => (
+            <button key={c} type="button" aria-pressed={cortex === c} className={cortex === c ? 'is-on' : ''} onClick={() => setCortex(c)}>
+              {c[0].toUpperCase() + c.slice(1)}
+            </button>
+          ))}
+        </div>
+        <div className="seg">
+          {(['L', 'R'] as const).map((side) => (
+            <button
+              key={side}
+              type="button"
+              aria-pressed={!hidden[side]}
+              className={!hidden[side] ? 'is-on' : ''}
+              onClick={() => toggleHemisphere(side)}
+              title={`Show or hide the ${side === 'L' ? 'left' : 'right'} hemisphere's cortex`}
+            >
+              {side === 'L' ? 'Left' : 'Right'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="tool">
+        <span className="tool__label">Labels</span>
+        <div className="seg">
+          <button type="button" aria-pressed={labels} className={labels ? 'is-on' : ''} onClick={toggleLabels}>
+            {labels ? 'On' : 'Off'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

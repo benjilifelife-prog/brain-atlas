@@ -1,0 +1,65 @@
+import { Html } from '@react-three/drei'
+import { meshMeta, meshName, mniToScene, structureById } from '../data/atlas'
+import { sameSelection, useBrainStore, type Selection } from '../state/useBrainStore'
+
+/** The structures named when labels are on: a few, spread over both sides so they do not collide. */
+const KEY: Selection[] = [
+  { id: 'caudate', side: 'L' },
+  { id: 'putamen', side: 'L' },
+  { id: 'globus-pallidus-externus', side: 'R' },
+  { id: 'thalamus-ventroanterior', side: 'R' },
+  { id: 'internal-capsule-posterior-limb', side: 'L' },
+  { id: 'ventricles', side: null },
+]
+
+function shortName(id: string): string {
+  const name = structureById.get(id)?.name ?? id
+  return name
+    .replace('Internal capsule, ', 'IC ')
+    .replace(/Globus pallidus, (external|internal) segment \((GP[ei])\)/, '$2')
+    .replace('Thalamus, ', 'Thalamus ')
+}
+
+/**
+ * One label in the scene. It stays mounted and is hidden with CSS instead: drei's Html
+ * owns a separate React root, and unmounting it in the middle of a render throws in React 19.
+ */
+function Label({ sel, strong, visible }: { sel: Selection | null; strong: boolean; visible: boolean }) {
+  const meta = sel ? meshMeta.structures[meshName(sel.id, sel.side)] : undefined
+  const show = visible && !!sel && !!meta
+  const color = sel ? structureById.get(sel.id)?.color : undefined
+  return (
+    <Html
+      position={meta ? mniToScene(meta.centroidMni) : [0, 0, 0]}
+      center
+      zIndexRange={[20, 0]}
+      style={{ pointerEvents: 'none', display: show ? 'block' : 'none' }}
+    >
+      {sel && (
+        <div className={strong ? 'label label--strong' : 'label'} style={{ ['--dot' as string]: color }}>
+          {shortName(sel.id)}
+          {sel.side && <span className="label__side">{sel.side === 'L' ? ' left' : ' right'}</span>}
+        </div>
+      )}
+    </Html>
+  )
+}
+
+export function Labels() {
+  const show = useBrainStore((s) => s.labels)
+  const slice = useBrainStore((s) => s.slice)
+  const hovered = useBrainStore((s) => s.hovered)
+  const selected = useBrainStore((s) => s.selected)
+  const sel = selected && selected.id !== 'cortex' ? selected : null
+  const hov = hovered && !sameSelection(hovered, sel) ? hovered : null
+  const keyVisible = show && !sel && slice === 'off'
+  return (
+    <>
+      {KEY.map((k) => (
+        <Label key={`${k.id}-${k.side}`} sel={k} strong={false} visible={keyVisible && !sameSelection(k, hov)} />
+      ))}
+      <Label sel={sel} strong visible />
+      <Label sel={hov} strong visible />
+    </>
+  )
+}

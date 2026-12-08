@@ -1,0 +1,56 @@
+import { create } from 'zustand'
+import type { Side } from '../data/atlas'
+
+export type SliceMode = 'off' | 'axial' | 'coronal' | 'sagittal'
+export type ViewPreset = 'home' | 'front' | 'left' | 'top' | 'right'
+
+export interface Selection {
+  id: string
+  side: Side | null
+}
+
+interface BrainState {
+  selected: Selection | null
+  hovered: Selection | null
+  /** Bumped to ask the camera to fly to a preset even when the preset is unchanged. */
+  viewRequest: { preset: ViewPreset; n: number }
+  slice: SliceMode
+  /** Slice position, MNI millimetres along the slice axis. */
+  slicePos: Record<Exclude<SliceMode, 'off'>, number>
+  cortex: 'glass' | 'solid' | 'hidden'
+  /** Hide the cortex of one hemisphere to look in from the side. */
+  cortexHidden: { L: boolean; R: boolean }
+  labels: boolean
+  select: (s: Selection | null) => void
+  hover: (s: Selection | null) => void
+  requestView: (preset: ViewPreset) => void
+  setSlice: (mode: SliceMode) => void
+  setSlicePos: (mode: Exclude<SliceMode, 'off'>, mm: number) => void
+  setCortex: (c: BrainState['cortex']) => void
+  toggleHemisphere: (side: Side) => void
+  toggleLabels: () => void
+}
+
+export const useBrainStore = create<BrainState>((set) => ({
+  selected: null,
+  hovered: null,
+  viewRequest: { preset: 'home', n: 0 },
+  slice: 'off',
+  // Defaults: the classic levels where a radiologist looks for deep strokes.
+  slicePos: { axial: 6, coronal: -8, sagittal: -22 },
+  cortex: 'glass',
+  cortexHidden: { L: false, R: false },
+  labels: true,
+  select: (selected) => set({ selected }),
+  hover: (hovered) => set({ hovered }),
+  requestView: (preset) => set((s) => ({ selected: null, viewRequest: { preset, n: s.viewRequest.n + 1 } })),
+  setSlice: (slice) => set({ slice }),
+  setSlicePos: (mode, mm) => set((s) => ({ slicePos: { ...s.slicePos, [mode]: mm } })),
+  setCortex: (cortex) => set({ cortex }),
+  toggleHemisphere: (side) => set((s) => ({ cortexHidden: { ...s.cortexHidden, [side]: !s.cortexHidden[side] } })),
+  toggleLabels: () => set((s) => ({ labels: !s.labels })),
+}))
+
+export function sameSelection(a: Selection | null, b: Selection | null): boolean {
+  return !!a && !!b && a.id === b.id && a.side === b.side
+}

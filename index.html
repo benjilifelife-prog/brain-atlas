@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="An interactive 3D atlas of the deep brain, built from real MRI atlases: basal ganglia, internal capsule and thalamus, where deep strokes strike." />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='14' ry='12' fill='%23ff7ad9'/%3E%3Cellipse cx='16' cy='17' rx='6' ry='5' fill='%233d7bff'/%3E%3C/svg%3E"
+    />
+    <title>Deep Brain Atlas</title>
+    <style>
+      body { margin: 0; background: #05060f; }
+      .loading { display: grid; place-items: center; height: 100vh; color: #9aa5cc; font: 14px system-ui, sans-serif; letter-spacing: 0.2em; text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div class="loading">Loading the brain…</div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

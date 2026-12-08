@@ -1,0 +1,255 @@
+{
+  "groups": [
+    {
+      "id": "striatum",
+      "name": "Striatum",
+      "summary": "The input nucleus of the basal ganglia. It receives the cortex's plans and, through the direct and indirect pathways, helps choose which movements and thoughts go ahead."
+    },
+    {
+      "id": "pallidum",
+      "name": "Globus pallidus",
+      "summary": "The pale, fibre-laced output side of the lentiform nucleus. Together with the putamen it forms the lens-shaped lentiform nucleus that the internal capsule wraps around."
+    },
+    {
+      "id": "thalamus",
+      "name": "Thalamus",
+      "summary": "The relay station of the forebrain. Almost every sensation except smell, and the basal ganglia and cerebellar loops for movement, pass through it on their way to the cortex."
+    },
+    {
+      "id": "capsule",
+      "name": "Internal capsule",
+      "summary": "A narrow sheet of white matter carrying nearly all traffic between the cortex and the brainstem and spinal cord. Fibres are packed so tightly that a stroke a few millimetres wide here can weaken a whole side of the body."
+    },
+    {
+      "id": "midbrain",
+      "name": "Subthalamus and midbrain",
+      "summary": "Small nuclei below the thalamus that close the basal ganglia loops and run the eye and limb circuits of the midbrain."
+    },
+    {
+      "id": "limbic",
+      "name": "Limbic neighbours",
+      "summary": "Deep temporal-lobe structures shown for orientation: they sit just below and lateral to the basal ganglia."
+    },
+    {
+      "id": "csf",
+      "name": "Ventricles",
+      "summary": "The fluid-filled cavities that the deep nuclei line. They are the landmarks a radiologist uses to find everything else on a scan."
+    },
+    {
+      "id": "cortex",
+      "name": "Cerebral cortex",
+      "summary": "The folded grey-matter surface. Shown as glass so the deep structures stay visible."
+    }
+  ],
+  "structures": [
+    {
+      "id": "caudate",
+      "name": "Caudate nucleus",
+      "group": "striatum",
+      "color": "#38c8ff",
+      "summary": "A C-shaped nucleus whose head bulges into the frontal horn of the lateral ventricle and whose tail curls back over the thalamus.",
+      "function": "Part of the striatum. Its loops with the prefrontal cortex support planning, motivation, learning and the direction of gaze.",
+      "whenDamaged": "A caudate stroke typically causes abulia (loss of drive and spontaneous action) and behavioural change, often without weakness. A bleed in the caudate head can break into the lateral ventricle.",
+      "bloodSupply": "Head: the recurrent artery of Heubner (from the anterior cerebral artery) and medial lenticulostriate arteries. Body: lateral lenticulostriate arteries from the middle cerebral artery.",
+      "verified": false
+    },
+    {
+      "id": "putamen",
+      "name": "Putamen",
+      "group": "striatum",
+      "color": "#3d7bff",
+      "summary": "The outer shell of the lentiform nucleus, separated from the caudate by the anterior limb of the internal capsule except where grey-matter bridges cross it (giving the 'striped' striatum its name).",
+      "function": "The motor part of the striatum: it receives motor and somatosensory cortex and helps start and scale movements.",
+      "whenDamaged": "The most common site of hypertensive intracerebral haemorrhage. A putaminal bleed spreads into the neighbouring posterior limb of the internal capsule, causing contralateral weakness and sensory loss, often with the eyes deviated toward the side of the bleed.",
+      "bloodSupply": "Lateral lenticulostriate arteries, thin perforators that branch at right angles from the M1 segment of the middle cerebral artery.",
+      "verified": false
+    },
+    {
+      "id": "nucleus-accumbens",
+      "name": "Nucleus accumbens",
+      "group": "striatum",
+      "color": "#7ae0ff",
+      "summary": "Ventral striatum where the caudate head and putamen meet below the anterior limb of the internal capsule.",
+      "function": "Reward and motivation: it turns the value of an outcome into the drive to act.",
+      "whenDamaged": "Rarely injured alone by stroke; shown for orientation.",
+      "bloodSupply": "Medial lenticulostriate arteries and the recurrent artery of Heubner.",
+      "verified": false
+    },
+    {
+      "id": "globus-pallidus-externus",
+      "name": "Globus pallidus, external segment (GPe)",
+      "group": "pallidum",
+      "color": "#ff4fd8",
+      "summary": "The outer segment of the pallidum, lying just medial to the putamen.",
+      "function": "A relay in the indirect pathway that helps suppress unwanted movements, working with the subthalamic nucleus.",
+      "whenDamaged": "Pallidal injury is classically bilateral and toxic (for example carbon monoxide poisoning) rather than from a single stroke.",
+      "bloodSupply": "Lateral lenticulostriate arteries.",
+      "verified": false
+    },
+    {
+      "id": "globus-pallidus-internus",
+      "name": "Globus pallidus, internal segment (GPi)",
+      "group": "pallidum",
+      "color": "#c13bff",
+      "summary": "The inner segment of the pallidum, the closest part of the lentiform nucleus to the internal capsule.",
+      "function": "The main output of the basal ganglia. It tonically inhibits the motor thalamus and releases it when a movement is chosen. A deep brain stimulation target for Parkinson's disease and dystonia.",
+      "whenDamaged": "Shares blood supply with the posterior limb of the internal capsule, so infarcts here often come with weakness.",
+      "bloodSupply": "Medial lenticulostriate arteries and the anterior choroidal artery.",
+      "verified": false
+    },
+    {
+      "id": "thalamus-dorsoanterior",
+      "name": "Thalamus, dorsoanterior part",
+      "group": "thalamus",
+      "color": "#ffb02e",
+      "summary": "The upper front part of the thalamus in the Melbourne Subcortex Atlas. Its subdivisions come from resting-state connectivity, not from cell staining, so they only roughly match the classic nuclei.",
+      "function": "Roughly overlaps the anterior and mediodorsal nuclei: memory (Papez circuit) and the prefrontal loops for planning and mood.",
+      "whenDamaged": "Paramedian or tuberothalamic infarcts here cause sudden amnesia, apathy and confusion that can look like dementia (so-called thalamic dementia).",
+      "bloodSupply": "Tuberothalamic (polar) artery from the posterior communicating artery, and paramedian arteries from the first segment of the posterior cerebral artery.",
+      "verified": false
+    },
+    {
+      "id": "thalamus-ventroanterior",
+      "name": "Thalamus, ventroanterior part",
+      "group": "thalamus",
+      "color": "#ff7a1a",
+      "summary": "The lower front part of the thalamus in the Melbourne atlas (functional subdivision).",
+      "function": "Roughly overlaps the ventral anterior and ventral lateral nuclei: the motor thalamus that relays basal ganglia and cerebellar output to motor cortex.",
+      "whenDamaged": "Infarcts can cause contralateral clumsiness, ataxia or abnormal movements.",
+      "bloodSupply": "Tuberothalamic artery from the posterior communicating artery, and thalamogeniculate branches of the posterior cerebral artery behind it.",
+      "verified": false
+    },
+    {
+      "id": "thalamus-ventroposterior",
+      "name": "Thalamus, ventroposterior part",
+      "group": "thalamus",
+      "color": "#ff4a3d",
+      "summary": "The lower back part of the thalamus in the Melbourne atlas (functional subdivision).",
+      "function": "Roughly overlaps the ventral posterior nuclei (VPL for the body, VPM for the face), the relay for touch, pain and temperature to the somatosensory cortex.",
+      "whenDamaged": "A lacune here causes pure sensory stroke: numbness of the opposite face, arm and leg with no weakness. Weeks later some patients develop severe burning pain on that side (Dejerine–Roussy, or central post-stroke pain).",
+      "bloodSupply": "Thalamogeniculate (inferolateral) arteries from the second segment of the posterior cerebral artery.",
+      "verified": false
+    },
+    {
+      "id": "thalamus-dorsoposterior",
+      "name": "Thalamus, dorsoposterior part",
+      "group": "thalamus",
+      "color": "#ffd23f",
+      "summary": "The back of the thalamus in the Melbourne atlas (functional subdivision).",
+      "function": "Roughly overlaps the pulvinar and lateral posterior nuclei, and the geniculate bodies below them: visual attention and the relay of vision and hearing.",
+      "whenDamaged": "Infarcts can cause visual field loss and visual neglect.",
+      "bloodSupply": "Posterior choroidal arteries from the posterior cerebral artery.",
+      "verified": false
+    },
+    {
+      "id": "internal-capsule-anterior-limb",
+      "name": "Internal capsule, anterior limb",
+      "group": "capsule",
+      "color": "#e9e4ff",
+      "summary": "The limb between the caudate head (medial) and the lentiform nucleus (lateral).",
+      "function": "Carries frontopontine fibres and the anterior thalamic radiation linking the mediodorsal and anterior thalamus to prefrontal cortex.",
+      "whenDamaged": "Lesions cause little weakness. They can cause dysarthria–clumsy hand syndrome or cognitive and behavioural change.",
+      "bloodSupply": "Recurrent artery of Heubner and medial lenticulostriate arteries.",
+      "verified": false
+    },
+    {
+      "id": "internal-capsule-genu",
+      "name": "Internal capsule, genu",
+      "group": "capsule",
+      "color": "#ffffff",
+      "summary": "The bend of the capsule, pointing toward the midline at the level of the interventricular foramen.",
+      "function": "Carries corticobulbar fibres from motor cortex to the cranial nerve motor nuclei for the face, tongue and swallowing.",
+      "whenDamaged": "Contralateral lower-face weakness, slurred speech and difficulty swallowing; the capsular genu syndrome can also cause confusion.",
+      "bloodSupply": "Lenticulostriate arteries and direct branches of the internal carotid artery.",
+      "verified": false
+    },
+    {
+      "id": "internal-capsule-posterior-limb",
+      "name": "Internal capsule, posterior limb",
+      "group": "capsule",
+      "color": "#d6ccff",
+      "summary": "The limb between the thalamus (medial) and the lentiform nucleus (lateral).",
+      "function": "Carries the corticospinal tract for the arm, trunk and leg, arranged front to back in that order, and thalamocortical fibres for body sensation. Behind the lentiform nucleus run the optic and auditory radiations.",
+      "whenDamaged": "The classic site of lacunar pure motor stroke: weakness of the opposite face, arm and leg equally, with no sensory, visual or language loss. Also ataxic hemiparesis.",
+      "bloodSupply": "Upper part: lateral lenticulostriate arteries. Lower part: the anterior choroidal artery.",
+      "verified": false
+    },
+    {
+      "id": "subthalamic-nucleus",
+      "name": "Subthalamic nucleus",
+      "group": "midbrain",
+      "color": "#a8ff3e",
+      "summary": "A small lens-shaped nucleus below the thalamus, above the substantia nigra.",
+      "function": "The excitatory hub of the indirect pathway: it drives the internal pallidum to brake movement. The main deep brain stimulation target for Parkinson's disease.",
+      "whenDamaged": "A small stroke here releases the brake: hemiballismus, wild flinging movements of the opposite arm and leg.",
+      "bloodSupply": "Perforating branches of the posterior communicating and posterior cerebral arteries.",
+      "verified": false
+    },
+    {
+      "id": "substantia-nigra",
+      "name": "Substantia nigra",
+      "group": "midbrain",
+      "color": "#5a2a8c",
+      "summary": "A dark band in the midbrain, pigmented by neuromelanin in its dopamine neurons (shown here in a deep violet). Includes the pars compacta, pars reticulata and parabrachial pigmented nucleus.",
+      "function": "The pars compacta supplies dopamine to the striatum. The pars reticulata is a second output nucleus of the basal ganglia, controlling eye movements.",
+      "whenDamaged": "Degeneration of the pars compacta causes Parkinson's disease. Stroke here is uncommon.",
+      "bloodSupply": "Paramedian and short circumferential branches of the posterior cerebral artery and the top of the basilar artery.",
+      "verified": false
+    },
+    {
+      "id": "red-nucleus",
+      "name": "Red nucleus",
+      "group": "midbrain",
+      "color": "#ff2d55",
+      "summary": "An iron-rich nucleus in the midbrain tegmentum, faintly pink in fresh tissue.",
+      "function": "Relays cerebellar output on its way to the thalamus, and gives rise to the rubrospinal tract.",
+      "whenDamaged": "A paramedian midbrain infarct through it causes Benedikt syndrome: a third nerve palsy on the side of the lesion with tremor and ataxia of the opposite limbs.",
+      "bloodSupply": "Paramedian branches of the posterior cerebral artery and the top of the basilar artery.",
+      "verified": false
+    },
+    {
+      "id": "hippocampus",
+      "name": "Hippocampus",
+      "group": "limbic",
+      "color": "#2ee59d",
+      "summary": "A curled band of cortex in the floor of the temporal horn of the lateral ventricle.",
+      "function": "Forms new episodic memories and maps space.",
+      "whenDamaged": "Shown for orientation. Infarcts of the posterior cerebral artery can include it and cause memory loss.",
+      "bloodSupply": "Hippocampal branches of the posterior cerebral artery, and the anterior choroidal artery.",
+      "verified": false
+    },
+    {
+      "id": "amygdala",
+      "name": "Amygdala",
+      "group": "limbic",
+      "color": "#d4ff5c",
+      "summary": "An almond-shaped cluster of nuclei in front of the hippocampus, deep in the temporal lobe.",
+      "function": "Attaches emotional weight, especially fear, to what is seen and remembered.",
+      "whenDamaged": "Shown for orientation.",
+      "bloodSupply": "The anterior choroidal artery and branches of the middle cerebral artery.",
+      "verified": false
+    },
+    {
+      "id": "ventricles",
+      "name": "Lateral and third ventricles",
+      "group": "csf",
+      "color": "#d8f4ff",
+      "summary": "The paired lateral ventricles and the slit-like third ventricle between the two thalami, filled with cerebrospinal fluid. The thin temporal horns are collapsed in this young-adult average template and are not shown.",
+      "function": "Produce cerebrospinal fluid (from the choroid plexus) and cushion the brain.",
+      "whenDamaged": "Deep bleeds next to them, especially from the thalamus and caudate, often rupture into the ventricles. Blood can block the flow of fluid and cause acute hydrocephalus, a neurosurgical emergency.",
+      "bloodSupply": "Choroid plexus: the anterior and posterior choroidal arteries.",
+      "verified": false
+    },
+    {
+      "id": "cortex",
+      "name": "Cerebral cortex",
+      "group": "cortex",
+      "color": "#ffb8c9",
+      "summary": "The pial surface of the ICBM 2009c template, an average of 152 young adult brains, so the gyri are real but softened.",
+      "function": "Language, movement, sensation, vision and thought.",
+      "whenDamaged": "Cortical signs (aphasia, neglect, gaze deviation, visual field loss) are what separate a large-vessel stroke from a small deep lacunar stroke, which spares the cortex.",
+      "bloodSupply": "The anterior, middle and posterior cerebral arteries over the surface.",
+      "verified": false
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+import { CameraControls } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
+import { Box3, type Mesh, Sphere, Vector3 } from 'three'
+import { meshName, sidesOf } from '../data/atlas'
+import { useBrainStore, type ViewPreset } from '../state/useBrainStore'
+
+export const FOV = 32
+
+/** Centre of the deep nuclei in scene coordinates (MNI ≈ 0, -8, 4). */
+export const TARGET = new Vector3(0, 4, 8)
+
+const PRESETS: Record<ViewPreset, [number, number, number]> = {
+  // Front-left and above: the classic textbook view of the basal ganglia.
+  home: [-180, 125, -210],
+  front: [0, 22, -310],
+  left: [-310, 18, 8],
+  right: [310, 18, 8],
+  top: [0, 330, 1],
+}
+
+export const HOME_POSITION: [number, number, number] = [
+  PRESETS.home[0] + TARGET.x,
+  PRESETS.home[1] + TARGET.y,
+  PRESETS.home[2] + TARGET.z,
+]
+
+/**
+ * Panels cover the left of the window (sidebar) and, while something is selected, the
+ * right (info card). The focal offset slides the picture sideways so the subject sits in
+ * the middle of the free space. It is in world units, so it depends on the distance the
+ * camera is flying to.
+ */
+function focalShift(distance: number, width: number, height: number, cardOpen: boolean): number {
+  const wide = width > 820
+  const left = wide ? 316 : 0
+  const right = wide && cardOpen ? 416 : 0
+  const shiftPx = (left + (width - right)) / 2 - width / 2
+  const worldPerPx = (2 * distance * Math.tan((FOV * Math.PI) / 360)) / height
+  return -shiftPx * worldPerPx
+}
+
+export function CameraRig() {
+  const ref = useRef<CameraControls>(null)
+  const scene = useThree((s) => s.scene)
+  const size = useThree((s) => s.size)
+  const selected = useBrainStore((s) => s.selected)
+  const viewRequest = useBrainStore((s) => s.viewRequest)
+
+  // View presets (also the first frame, without animation).
+  useEffect(() => {
+    const c = ref.current
+    if (!c) return
+    const offset = PRESETS[viewRequest.preset]
+    const [x, y, z] = offset
+    const animate = viewRequest.n > 0
+    void c.setLookAt(x + TARGET.x, y + TARGET.y, z + TARGET.z, TARGET.x, TARGET.y, TARGET.z, animate)
+    void c.setFocalOffset(focalShift(Math.hypot(...offset), size.width, size.height, false), 0, 0, animate)
+  }, [viewRequest, size])
+
+  // Fly to the selection, keeping the current viewing direction so the user stays oriented.
+  useEffect(() => {
+    const c = ref.current
+    if (!c) return
+    if (!selected) {
+      void c.setFocalOffset(focalShift(c.distance, size.width, size.height, false), 0, 0, true)
+      return
+    }
+    const box = new Box3()
+    const names = selected.side ? [meshName(selected.id, selected.side)] : sidesOf(selected.id).map((s) => meshName(selected.id, s))
+    for (const n of names) {
+      const m = scene.getObjectByName(n) as Mesh | undefined
+      if (m) box.expandByObject(m)
+    }
+    if (box.isEmpty()) return
+    const sphere = box.getBoundingSphere(new Sphere())
+    const dir = c.getPosition(new Vector3()).sub(c.getTarget(new Vector3())).normalize()
+    const dist = Math.min(sphere.radius * 4.5 + 70, 420)
+    const eye = sphere.center.clone().addScaledVector(dir, dist)
+    void c.setLookAt(eye.x, eye.y, eye.z, sphere.center.x, sphere.center.y, sphere.center.z, true)
+    void c.setFocalOffset(focalShift(dist, size.width, size.height, true), 0, 0, true)
+  }, [selected, scene, size])
+
+  return <CameraControls ref={ref} makeDefault minDistance={25} maxDistance={600} smoothTime={0.45} draggingSmoothTime={0.08} />
+}

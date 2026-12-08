@@ -1,0 +1,442 @@
+{
+  "space": "MNI152NLin2009cAsym",
+  "sceneAxes": "scene (x, y, z) = MNI (x, z, -y): x right, y up, -z anterior; units mm",
+  "sources": {
+    "icbm2009c": "ICBM 152 Nonlinear Asymmetric 2009c template (Fonov et al. 2011), via TemplateFlow",
+    "cit168": "CIT168 subcortical atlas v1.1.0, MNI152-2009c probabilistic maps (Pauli, Nili & Tyszka 2018), CC BY 4.0",
+    "melbourne": "Melbourne Subcortex Atlas, 3T, MNI152NLin2009cAsym (Tian et al. 2020)",
+    "derived": "Derived in this repo from ICBM 2009c white matter + CIT168 + Melbourne (rule in tools/atlas/build_meshes.py)"
+  },
+  "alignmentCheck": {
+    "Pu": {
+      "dice": 0.833,
+      "centroid_offset_mm": 1.62
+    },
+    "Ca": {
+      "dice": 0.635,
+      "centroid_offset_mm": 1.84
+    }
+  },
+  "structures": {
+    "caudate-L": {
+      "source": "cit168",
+      "volumeMl": 5.77,
+      "centroidMni": [
+        -14.4,
+        8.0,
+        8.7
+      ],
+      "faces": 7976
+    },
+    "caudate-R": {
+      "source": "cit168",
+      "volumeMl": 5.76,
+      "centroidMni": [
+        14.1,
+        9.1,
+        9.2
+      ],
+      "faces": 7784
+    },
+    "putamen-L": {
+      "source": "cit168",
+      "volumeMl": 6.79,
+      "centroidMni": [
+        -25.9,
+        1.2,
+        0.5
+      ],
+      "faces": 7236
+    },
+    "putamen-R": {
+      "source": "cit168",
+      "volumeMl": 6.65,
+      "centroidMni": [
+        25.6,
+        2.6,
+        0.2
+      ],
+      "faces": 7056
+    },
+    "nucleus-accumbens-L": {
+      "source": "cit168",
+      "volumeMl": 0.48,
+      "centroidMni": [
+        -10.2,
+        8.1,
+        -10.3
+      ],
+      "faces": 952
+    },
+    "nucleus-accumbens-R": {
+      "source": "cit168",
+      "volumeMl": 0.46,
+      "centroidMni": [
+        9.5,
+        9.0,
+        -9.9
+      ],
+      "faces": 940
+    },
+    "globus-pallidus-externus-L": {
+      "source": "cit168",
+      "volumeMl": 0.96,
+      "centroidMni": [
+        -19.3,
+        -1.2,
+        -0.4
+      ],
+      "faces": 2004
+    },
+    "globus-pallidus-externus-R": {
+      "source": "cit168",
+      "volumeMl": 0.9,
+      "centroidMni": [
+        19.1,
+        0.0,
+        -0.4
+      ],
+      "faces": 1868
+    },
+    "globus-pallidus-internus-L": {
+      "source": "cit168",
+      "volumeMl": 0.48,
+      "centroidMni": [
+        -17.5,
+        -5.1,
+        -4.4
+      ],
+      "faces": 1032
+    },
+    "globus-pallidus-internus-R": {
+      "source": "cit168",
+      "volumeMl": 0.48,
+      "centroidMni": [
+        17.1,
+        -4.0,
+        -4.4
+      ],
+      "faces": 1036
+    },
+    "subthalamic-nucleus-L": {
+      "source": "cit168",
+      "volumeMl": 0.2,
+      "centroidMni": [
+        -11.1,
+        -12.8,
+        -7.7
+      ],
+      "faces": 640
+    },
+    "subthalamic-nucleus-R": {
+      "source": "cit168",
+      "volumeMl": 0.18,
+      "centroidMni": [
+        10.7,
+        -12.0,
+        -7.9
+      ],
+      "faces": 592
+    },
+    "substantia-nigra-L": {
+      "source": "cit168",
+      "volumeMl": 0.55,
+      "centroidMni": [
+        -9.3,
+        -17.6,
+        -13.4
+      ],
+      "faces": 1252
+    },
+    "substantia-nigra-R": {
+      "source": "cit168",
+      "volumeMl": 0.57,
+      "centroidMni": [
+        9.1,
+        -17.2,
+        -13.4
+      ],
+      "faces": 1204
+    },
+    "red-nucleus-L": {
+      "source": "cit168",
+      "volumeMl": 0.38,
+      "centroidMni": [
+        -5.2,
+        -19.5,
+        -9.5
+      ],
+      "faces": 772
+    },
+    "red-nucleus-R": {
+      "source": "cit168",
+      "volumeMl": 0.36,
+      "centroidMni": [
+        5.0,
+        -19.1,
+        -9.5
+      ],
+      "faces": 740
+    },
+    "thalamus-dorsoanterior-L": {
+      "source": "melbourne",
+      "volumeMl": 2.69,
+      "centroidMni": [
+        -12.2,
+        -22.7,
+        11.6
+      ],
+      "faces": 3408
+    },
+    "thalamus-ventroanterior-L": {
+      "source": "melbourne",
+      "volumeMl": 4.94,
+      "centroidMni": [
+        -7.8,
+        -10.9,
+        6.5
+      ],
+      "faces": 4492
+    },
+    "thalamus-ventroposterior-L": {
+      "source": "melbourne",
+      "volumeMl": 1.6,
+      "centroidMni": [
+        -13.2,
+        -23.0,
+        2.2
+      ],
+      "faces": 2272
+    },
+    "thalamus-dorsoposterior-L": {
+      "source": "melbourne",
+      "volumeMl": 1.88,
+      "centroidMni": [
+        -16.5,
+        -31.3,
+        2.3
+      ],
+      "faces": 2372
+    },
+    "hippocampus-L": {
+      "source": "melbourne",
+      "volumeMl": 5.42,
+      "centroidMni": [
+        -27.5,
+        -22.2,
+        -15.2
+      ],
+      "faces": 6628
+    },
+    "amygdala-L": {
+      "source": "melbourne",
+      "volumeMl": 3.11,
+      "centroidMni": [
+        -24.7,
+        -4.1,
+        -20.1
+      ],
+      "faces": 3376
+    },
+    "thalamus-dorsoanterior-R": {
+      "source": "melbourne",
+      "volumeMl": 2.38,
+      "centroidMni": [
+        12.2,
+        -22.7,
+        11.5
+      ],
+      "faces": 3136
+    },
+    "thalamus-ventroanterior-R": {
+      "source": "melbourne",
+      "volumeMl": 4.46,
+      "centroidMni": [
+        8.0,
+        -11.0,
+        6.4
+      ],
+      "faces": 4180
+    },
+    "thalamus-ventroposterior-R": {
+      "source": "melbourne",
+      "volumeMl": 1.45,
+      "centroidMni": [
+        13.2,
+        -23.2,
+        2.3
+      ],
+      "faces": 2108
+    },
+    "thalamus-dorsoposterior-R": {
+      "source": "melbourne",
+      "volumeMl": 1.56,
+      "centroidMni": [
+        16.4,
+        -31.3,
+        2.3
+      ],
+      "faces": 2128
+    },
+    "hippocampus-R": {
+      "source": "melbourne",
+      "volumeMl": 5.49,
+      "centroidMni": [
+        26.6,
+        -22.1,
+        -15.7
+      ],
+      "faces": 6596
+    },
+    "amygdala-R": {
+      "source": "melbourne",
+      "volumeMl": 2.99,
+      "centroidMni": [
+        23.5,
+        -4.4,
+        -20.4
+      ],
+      "faces": 3324
+    },
+    "ventricles": {
+      "source": "icbm2009c",
+      "volumeMl": 18.39,
+      "centroidMni": [
+        -1.0,
+        -18.3,
+        13.4
+      ],
+      "faces": 8998
+    },
+    "internal-capsule-anterior-limb-L": {
+      "source": "derived",
+      "volumeMl": 2.36,
+      "centroidMni": [
+        -19.4,
+        14.9,
+        1.3
+      ],
+      "faces": 4788
+    },
+    "internal-capsule-genu-L": {
+      "source": "derived",
+      "volumeMl": 1.22,
+      "centroidMni": [
+        -14.4,
+        -0.1,
+        5.2
+      ],
+      "faces": 2340
+    },
+    "internal-capsule-posterior-limb-L": {
+      "source": "derived",
+      "volumeMl": 2.42,
+      "centroidMni": [
+        -20.7,
+        -13.6,
+        3.3
+      ],
+      "faces": 4068
+    },
+    "internal-capsule-anterior-limb-R": {
+      "source": "derived",
+      "volumeMl": 2.45,
+      "centroidMni": [
+        18.5,
+        15.4,
+        1.3
+      ],
+      "faces": 4952
+    },
+    "internal-capsule-genu-R": {
+      "source": "derived",
+      "volumeMl": 1.17,
+      "centroidMni": [
+        13.8,
+        -0.1,
+        4.5
+      ],
+      "faces": 2228
+    },
+    "internal-capsule-posterior-limb-R": {
+      "source": "derived",
+      "volumeMl": 2.04,
+      "centroidMni": [
+        20.0,
+        -12.5,
+        3.1
+      ],
+      "faces": 3564
+    },
+    "cortex-L": {
+      "source": "icbm2009c",
+      "volumeMl": 870.03,
+      "centroidMni": [
+        -28.9,
+        -22.6,
+        9.7
+      ],
+      "faces": 140000
+    },
+    "cortex-R": {
+      "source": "icbm2009c",
+      "volumeMl": 864.76,
+      "centroidMni": [
+        28.8,
+        -21.2,
+        9.6
+      ],
+      "faces": 140000
+    }
+  },
+  "volume": {
+    "dims": [
+      153,
+      190,
+      163
+    ],
+    "originMni": [
+      -76.0,
+      -112.0,
+      -76.0
+    ],
+    "voxelMm": 1.0,
+    "labels": [
+      "caudate-L",
+      "caudate-R",
+      "putamen-L",
+      "putamen-R",
+      "nucleus-accumbens-L",
+      "nucleus-accumbens-R",
+      "globus-pallidus-externus-L",
+      "globus-pallidus-externus-R",
+      "globus-pallidus-internus-L",
+      "globus-pallidus-internus-R",
+      "subthalamic-nucleus-L",
+      "subthalamic-nucleus-R",
+      "substantia-nigra-L",
+      "substantia-nigra-R",
+      "red-nucleus-L",
+      "red-nucleus-R",
+      "thalamus-dorsoanterior-L",
+      "thalamus-ventroanterior-L",
+      "thalamus-ventroposterior-L",
+      "thalamus-dorsoposterior-L",
+      "hippocampus-L",
+      "amygdala-L",
+      "thalamus-dorsoanterior-R",
+      "thalamus-ventroanterior-R",
+      "thalamus-ventroposterior-R",
+      "thalamus-dorsoposterior-R",
+      "hippocampus-R",
+      "amygdala-R",
+      "ventricles",
+      "internal-capsule-anterior-limb-L",
+      "internal-capsule-genu-L",
+      "internal-capsule-posterior-limb-L",
+      "internal-capsule-anterior-limb-R",
+      "internal-capsule-genu-R",
+      "internal-capsule-posterior-limb-R"
+    ]
+  }
+}
