@@ -1,4 +1,5 @@
 import { strokeData } from '../data/strokes'
+import { useQuiz } from '../quiz/useQuiz'
 import { useBrainStore, type Layer, type SliceMode, type ViewPreset } from '../state/useBrainStore'
 
 const VIEWS: [ViewPreset, string][] = [
@@ -38,6 +39,7 @@ export function Toolbar() {
   const hidden = useBrainStore((s) => s.cortexHidden)
   const labels = useBrainStore((s) => s.labels)
   const layer = useBrainStore((s) => s.layer)
+  const quiz = useQuiz((q) => q.active)
   const imaging = useBrainStore((s) => s.imaging)
   const strokeTime = useBrainStore((s) => s.strokeTime)
   const tractColour = useBrainStore((s) => s.tractColour)
@@ -51,14 +53,26 @@ export function Toolbar() {
         <span className="caps">Layer</span>
         <div className="seg">
           {LAYERS.map(([l, label]) => (
-            <button key={l} type="button" aria-pressed={layer === l} className={layer === l ? 'is-on' : ''} onClick={() => setLayer(l)}>
+            <button
+              key={l}
+              type="button"
+              aria-pressed={!quiz && layer === l}
+              className={!quiz && layer === l ? 'is-on' : ''}
+              onClick={() => {
+                if (quiz) useQuiz.getState().stop()
+                setLayer(l)
+              }}
+            >
               {label}
             </button>
           ))}
+          <button type="button" aria-pressed={quiz} className={quiz ? 'is-on' : ''} onClick={() => (quiz ? useQuiz.getState().stop() : useQuiz.getState().start())}>
+            Quiz
+          </button>
         </div>
       </div>
 
-      {layer === 'tracts' && (
+      {!quiz && layer === 'tracts' && (
         <div className="tool">
           <span className="caps">Colour</span>
           <div className="seg">
@@ -77,7 +91,7 @@ export function Toolbar() {
         </div>
       )}
 
-      {layer === 'stroke' && (
+      {!quiz && layer === 'stroke' && (
         <>
           <div className="tool">
             <span className="caps">Fibres</span>

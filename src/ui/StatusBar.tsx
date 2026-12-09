@@ -3,6 +3,7 @@ import { meshMeta, structureById } from '../data/atlas'
 import { pathwayById } from '../data/tracts'
 import { arteryById, familyById } from '../data/vessels'
 import { useBrainStore } from '../state/useBrainStore'
+import { useQuiz } from '../quiz/useQuiz'
 
 // Fixed width with figure spaces, so the readout does not jitter as the pointer moves.
 const fmt = (v: number) => ((v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1)).padStart(6, '\u2007')
@@ -14,6 +15,7 @@ export function StatusBar() {
   const arteryHover = useBrainStore((s) => s.arteryHover)
   const territoryHover = useBrainStore((s) => s.territoryHover)
   const layer = useBrainStore((s) => s.layer)
+  const quiz = useQuiz((q) => q.active)
   const pathwayHover = useBrainStore((s) => s.pathwayHover)
   const pw = pathwayHover ? pathwayById.get(pathwayHover.id) : undefined
   const art = arteryHover ? arteryById.get(arteryHover.id) : undefined
@@ -35,7 +37,9 @@ export function StatusBar() {
           mm
         </span>
         <span>
-          {pw ? (
+          {quiz ? (
+            '—'
+          ) : pw ? (
             <>
               <strong>{pw.abbr}</strong> {pw.name} ({pathwayHover!.side})
             </>

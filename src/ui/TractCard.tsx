@@ -1,9 +1,12 @@
+import { useQuiz } from '../quiz/useQuiz'
 import { partById, pathwayById, pathwayCount, tracts } from '../data/tracts'
 import { useBrainStore } from '../state/useBrainStore'
 
 export function TractCard() {
+  const quiz = useQuiz((q) => q.active)
   const sel = useBrainStore((s) => (s.layer === 'tracts' ? s.pathway : null))
   const select = useBrainStore((s) => s.selectPathway)
+  if (quiz) return null
   if (!sel) return null
   const p = pathwayById.get(sel.id)
   if (!p) return null

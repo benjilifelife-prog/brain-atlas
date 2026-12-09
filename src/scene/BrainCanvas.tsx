@@ -2,7 +2,7 @@ import { Canvas } from '@react-three/fiber'
 import { Environment, GizmoHelper, GizmoViewport, Lightformer } from '@react-three/drei'
 import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
-import { Suspense } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useBrainStore } from '../state/useBrainStore'
 import { BrainModel } from './BrainModel'
 import { CameraRig, FOV, HOME_POSITION } from './CameraRig'
@@ -39,7 +39,21 @@ function Lighting() {
   )
 }
 
+/** Narrow screens put the sidebar in a drawer, so the orientation gizmo can sit in the corner. */
+function useNarrow(): boolean {
+  const query = '(max-width: 760px)'
+  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const m = window.matchMedia(query)
+    const on = () => setNarrow(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return narrow
+}
+
 export function BrainCanvas() {
+  const narrow = useNarrow()
   const hovering = useBrainStore((s) => s.hovered !== null || s.arteryHover !== null || s.pathwayHover !== null)
   const select = useBrainStore((s) => s.select)
   const selectArtery = useBrainStore((s) => s.selectArtery)
@@ -75,7 +89,7 @@ export function BrainCanvas() {
           <VesselLabels />
         </Suspense>
         {/* Anatomical axes: R (+x), S (+y), P (+z) in scene terms. */}
-        <GizmoHelper alignment="bottom-left" margin={[400, 80]} renderPriority={2}>
+        <GizmoHelper alignment="bottom-left" margin={narrow ? [44, Math.round(window.innerHeight * 0.44) + 70] : [400, 80]} renderPriority={2}>
           <GizmoViewport axisColors={['#e5484d', '#46a758', '#4da3ff']} labels={['R', 'S', 'P']} labelColor="#0a0b0d" />
         </GizmoHelper>
         <EffectComposer>

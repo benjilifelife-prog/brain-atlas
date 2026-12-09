@@ -1,3 +1,4 @@
+import { useQuiz } from '../quiz/useQuiz'
 import { Html } from '@react-three/drei'
 import { meshMeta, meshName, mniToScene, structureById } from '../data/atlas'
 import { sameSelection, useBrainStore, type Selection } from '../state/useBrainStore'
@@ -52,14 +53,17 @@ export function Labels() {
   const sel = selected && selected.id !== 'cortex' ? selected : null
   const hov = hovered && !sameSelection(hovered, sel) ? hovered : null
   const layer = useBrainStore((s) => s.layer)
-  const keyVisible = show && !sel && slice === 'off' && layer === 'anatomy'
+  // In the quiz the names stay hidden until the question is answered.
+  const quiz = useQuiz((q) => q.active)
+  const answered = useQuiz((q) => q.given !== null)
+  const keyVisible = show && !sel && slice === 'off' && layer === 'anatomy' && !quiz
   return (
     <>
       {KEY.map((k) => (
         <Label key={`${k.id}-${k.side}`} sel={k} strong={false} visible={keyVisible && !sameSelection(k, hov)} />
       ))}
-      <Label sel={sel} strong visible />
-      <Label sel={hov} strong visible />
+      <Label sel={sel} strong visible={!quiz || answered} />
+      <Label sel={hov} strong visible={!quiz} />
     </>
   )
 }

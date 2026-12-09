@@ -1,3 +1,4 @@
+import { useQuiz } from '../quiz/useQuiz'
 import { useMemo } from 'react'
 import { strokeById, strokeData } from '../data/strokes'
 import { arteryById } from '../data/vessels'
@@ -28,11 +29,13 @@ const RUPTURE: Record<string, string> = {
 }
 
 export function StrokeCard() {
+  const quiz = useQuiz((q) => q.active)
   const choice = useBrainStore((s) => (s.layer === 'stroke' ? s.stroke : null))
   const time = useBrainStore((s) => s.strokeTime)
   const imaging = useBrainStore((s) => s.imaging)
   const setStroke = useBrainStore((s) => s.setStroke)
   const cur = useMemo(() => currentStroke(choice, time), [choice, time])
+  if (quiz) return null
   if (!choice || !cur) return null
 
   const st = choice.kind === 'syndrome' ? strokeById.get(choice.id) : undefined

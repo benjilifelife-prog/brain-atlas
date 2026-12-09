@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { strokeById } from '../data/strokes'
 import { useBrainStore } from '../state/useBrainStore'
 import { currentStroke } from './current'
+import { opening } from '../state/urlState'
 
 /**
  * When a stroke is chosen, bring its image up the way it would be read: an axial slice
@@ -12,6 +13,10 @@ export function StrokeFollower() {
   const key = choice ? JSON.stringify(choice.kind === 'syndrome' ? { ...choice, size: undefined } : choice) : null
   useEffect(() => {
     if (!choice) return
+    // A shared link already says where to look; follow only once the user picks another stroke.
+    const linked = opening.stroke
+    if (linked && JSON.stringify({ ...linked, size: undefined }) === key) return
+    opening.stroke = null
     const st = useBrainStore.getState()
     const cur = currentStroke(choice, st.strokeTime)
     if (!cur) return

@@ -1,11 +1,14 @@
+import { useQuiz } from '../quiz/useQuiz'
 import { groupById, meshMeta, meshName, sidesOf, structureById, volumeMl } from '../data/atlas'
 import { useBrainStore } from '../state/useBrainStore'
 
 const fmt = (v: number) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1))
 
 export function InfoCard() {
+  const quiz = useQuiz((q) => q.active)
   const selected = useBrainStore((s) => s.selected)
   const select = useBrainStore((s) => s.select)
+  if (quiz) return null
   if (!selected) return null
   const s = structureById.get(selected.id)
   if (!s) return null

@@ -4,14 +4,21 @@ An interactive 3D atlas of the deep brain, where deep strokes strike: the basal 
 capsule and thalamus. Every shape is built from published MRI atlases (none is hand-sculpted),
 and the MRI slice view samples the real template image.
 
+> **Status:** a teaching tool, not a clinical one. Every text, rule and threshold is marked
+> `verified: false` until checked by hand; `data/NEEDS_REVIEW.md` lists what to check.
+
 ## Run
 
 ```sh
 npm install
-npm run dev
+npm run dev        # http://localhost:5191
+npm test           # deficit rules, tracts, quiz and link tests
+npm run build      # type-check and production build into dist/
 ```
 
-## What's here (M1)
+Five layers, chosen at the top: **Anatomy**, **Blood supply**, **Tracts**, **Stroke**, and **Quiz**.
+
+## Anatomy (M1)
 
 - Real-atlas meshes for 19 structures, both sides where paired: caudate, putamen, nucleus accumbens, GPe, GPi,
   four thalamic parts, internal capsule (anterior limb, genu, posterior limb), subthalamic nucleus,
@@ -72,13 +79,52 @@ npm run dev
 - The pure motor and ataxic hemiparesis lacunes are placed by a search for the spot whose cut
   matches the syndrome, found on the left and mirrored to the right.
 
+## Quiz (M5)
+
+Four kinds of question, mixed or one at a time, all generated from the app's own data (no new
+facts are written for the quiz):
+
+- **Read the scan**: a lesion on simulated DWI or CT at 24 h; pick the syndrome.
+- **Patient to lesion**: only the deficits and the body map; pick the syndrome. The reasons for
+  each sign appear after answering.
+- **Find it on the MRI**: a structure is named; click it on the slice with the atlas colours off.
+- **Which artery?**: the culprit artery of a syndrome, or the artery feeding a deep structure.
+
+Look-alikes are never offered as wrong answers: lesions of the same type within 6 mm on a scan
+(the pure sensory stroke and Dejerine–Roussy are the same thalamic lacune), the same set of
+signs at the bedside, or a branch downstream of the blocked artery. Supply questions are asked
+only where the territory atlas (at least 90 %) and the structure's own blood-supply text agree;
+six structures qualify. Keys: 1–4 to answer, Enter for the next question.
+
+## Links and small screens (M5)
+
+- **Shareable links**: the view lives in the URL hash, e.g.
+  `#l=stroke&s=putaminal-haemorrhage.R.L&t=2&i=ct&sl=axial.12` (layer, stroke, time, imaging,
+  slice, selection, tract colouring). Copy the address bar to share what is on screen. The hash is
+  not updated during a quiz, so a link never gives an answer away.
+- **Phones and tablets** (under 760 px wide): the sidebar becomes a drawer (☰), the toolbar
+  scrolls sideways, cards become a bottom sheet, and the camera steps back and lifts the picture
+  above the sheet.
+
+## Code map
+
+| Path | What |
+| --- | --- |
+| `tools/atlas/` | Python pipeline: atlases in, meshes, volumes, tracts and lesions out |
+| `data/*.json` | Text (hand-written, unverified) and pipeline outputs |
+| `src/scene/` | The 3D scene: meshes, slice shader, vessels, tracts, lesions, camera |
+| `src/stroke/` | Deficit rules, current-stroke logic, simulated imaging text |
+| `src/quiz/` | Question generator, quiz state, quiz panel |
+| `src/state/` | Store and the URL link sync |
+| `src/ui/` | Sidebar lists, cards, toolbar, status bar, theme |
+
 ## Rebuilding the meshes
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install nibabel scikit-image scipy numpy trimesh fast-simplification matplotlib
 tools/atlas/fetch_atlases.sh       # downloads the atlases into tools/atlas/raw (git-ignored)
 .venv/bin/pip install antspyx skan # for the arteries
-npm run atlas                      # meshes, MRI and label volumes, registration, arteries, territories, tracts, lesions
+npm run atlas                      # ~20 min (the lacune search in build_lesions is slow); meshes, MRI and label volumes, registration, arteries, territories, tracts, lesions
 .venv/bin/python tools/atlas/qc_slices.py   # outlines over the MRI, for checking by eye
 ```
 

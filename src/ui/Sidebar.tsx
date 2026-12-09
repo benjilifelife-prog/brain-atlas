@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react'
 import { atlas, sidesOf, structuresInGroup } from '../data/atlas'
 import { sameSelection, useBrainStore } from '../state/useBrainStore'
 import { ArteryList } from './ArteryList'
 import { StrokeList } from './StrokeList'
 import { TractList } from './TractList'
+import { QuizSidebar } from '../quiz/QuizSidebar'
+import { useQuiz } from '../quiz/useQuiz'
 
 export function Sidebar() {
   const selected = useBrainStore((s) => s.selected)
@@ -10,14 +13,25 @@ export function Sidebar() {
   const select = useBrainStore((s) => s.select)
   const hover = useBrainStore((s) => s.hover)
   const layer = useBrainStore((s) => s.layer)
+  const quiz = useQuiz((q) => q.active)
+  // Narrow screens: the sidebar is a drawer, closed once something is picked.
+  const [open, setOpen] = useState(false)
+  const picked = useBrainStore((s) => `${s.selected?.id}${s.selected?.side}${s.artery?.id}${s.artery?.side}${JSON.stringify(s.stroke)}${s.pathway?.id}${s.pathway?.side}`)
+  useEffect(() => setOpen(false), [picked, layer, quiz])
   return (
-    <nav className="sidebar panel" aria-label="Structures">
+    <>
+    <button type="button" className="drawer-toggle panel" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(!open)}>
+      {open ? '×' : '☰'}
+    </button>
+    <nav id="sidebar" className={`sidebar panel${open ? ' is-open' : ''}`} aria-label="Structures">
       <header className="brand">
         <h1>Deep Brain Atlas</h1>
         <p>basal ganglia · internal capsule · thalamus</p>
       </header>
       <div className="sidebar__scroll">
-        {layer === 'vessels' ? (
+        {quiz ? (
+          <QuizSidebar />
+        ) : layer === 'vessels' ? (
           <ArteryList />
         ) : layer === 'tracts' ? (
           <TractList />
@@ -62,5 +76,6 @@ export function Sidebar() {
         )}
       </div>
     </nav>
+    </>
   )
 }

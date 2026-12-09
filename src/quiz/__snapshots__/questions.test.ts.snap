@@ -1,0 +1,12 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`quiz > asks supply questions only where the atlas and the text agree 1`] = `
+[
+  "globus-pallidus-externus>lls",
+  "putamen>lls",
+  "thalamus-dorsoanterior>paramedian",
+  "thalamus-dorsoposterior>pchoroidal",
+  "thalamus-ventroanterior>tuberothalamic",
+  "thalamus-ventroposterior>thalamogeniculate",
+]
+`;

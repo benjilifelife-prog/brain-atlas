@@ -1,10 +1,13 @@
+import { useQuiz } from '../quiz/useQuiz'
 import { parseMeshName, structureById } from '../data/atlas'
 import { arteryById, familyById, suppliedStructures, vessels } from '../data/vessels'
 import { useBrainStore } from '../state/useBrainStore'
 
 export function ArteryCard() {
+  const quiz = useQuiz((q) => q.active)
   const sel = useBrainStore((s) => s.artery)
   const select = useBrainStore((s) => s.selectArtery)
+  if (quiz) return null
   if (!sel) return null
   const a = arteryById.get(sel.id)
   if (!a) return null

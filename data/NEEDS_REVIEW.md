@@ -162,6 +162,17 @@ All six entries are unverified, as is the somatotopy description.
   (from 3 months), perseveration, hypoperfusion aphasia/neglect, gaze toward a bleed, raised
   pressure, "down and in" eyes, meningism.
 
+## Quiz (M5)
+
+- Questions reuse the data above; nothing new to verify, but the quiz makes any error in it
+  more visible: check `strokes.json` names, summaries, teaching points and culprits first.
+- Supply questions cover six structures where the territory atlas and the text agree: putamen
+  and GPe (lateral lenticulostriates), and the four thalamic parts (paramedian, tuberothalamic,
+  thalamogeniculate, posterior choroidal). The pinned list is in `src/quiz/__snapshots__/`.
+- Syndromes that a question cannot tell apart are excluded as distractors (rules in
+  `src/quiz/questions.ts`). At 24 h the pure sensory stroke and Dejerine–Roussy are identical, so
+  they are never offered against each other.
+
 ## Display conventions
 
 - Slices use the radiological convention (decided 2026-12-07): axial seen from the feet and coronal
