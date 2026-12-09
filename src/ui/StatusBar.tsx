@@ -107,8 +107,10 @@ export function StatusBar() {
             </li>
             <li>
               <strong>Fibre tracts:</strong> HCP-1065 population-averaged tractography atlas (Yeh, <em>Nat Commun</em> 2022),
-              CC BY-SA 4.0, derived from Human Connectome Project data (WU-Minn HCP Consortium). Body-part split by each
-              streamline's cortical end; done here.
+              CC BY-SA 4.0. Body-part split by each streamline's cortical end; done here. Data were provided in part by the
+              Human Connectome Project, WU-Minn Consortium (Principal Investigators: David Van Essen and Kamil Ugurbil;
+              1U54MH091657) funded by the 16 NIH Institutes and Centers that support the NIH Blueprint for Neuroscience
+              Research; and by the McDonnell Center for Systems Neuroscience at Washington University.
             </li>
             <li>
               <strong>Colours:</strong> after the FreeSurfer colour look-up table.

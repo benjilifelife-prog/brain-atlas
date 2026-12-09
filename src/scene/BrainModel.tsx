@@ -1,3 +1,4 @@
+import { bake } from './gltfGeometry'
 import { useGLTF } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
@@ -239,8 +240,7 @@ export function BrainModel() {
       if (!mesh.isMesh) return
       const { id, side } = parseMeshName(mesh.name)
       if (!structureById.has(id)) return
-      if (!mesh.geometry.attributes.normal) mesh.geometry.computeVertexNormals()
-      out.push({ name: mesh.name, id, side, geometry: mesh.geometry })
+      out.push({ name: mesh.name, id, side, geometry: bake(mesh).geometry })
     })
     return out
   }, [gltf])

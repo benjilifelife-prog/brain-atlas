@@ -1,3 +1,4 @@
+import { bake } from './gltfGeometry'
 import { useGLTF } from '@react-three/drei'
 import { useEffect, useMemo } from 'react'
 import { DoubleSide, type Mesh, MeshStandardMaterial } from 'three'
@@ -17,7 +18,7 @@ export function Territories() {
     const out = new Map<string, Mesh>()
     gltf.scene.traverse((o) => {
       const m = o as Mesh
-      if (m.isMesh) out.set(m.name.replace(/^territory-/, ''), m)
+      if (m.isMesh) out.set(m.name.replace(/^territory-/, ''), bake(m))
     })
     return out
   }, [gltf])

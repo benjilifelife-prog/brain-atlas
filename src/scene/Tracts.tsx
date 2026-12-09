@@ -11,6 +11,7 @@ import { sameSelection, useBrainStore, type Selection } from '../state/useBrainS
 import { useLesionTexture } from '../stroke/useLesionTexture'
 import { BACKGROUND } from './BrainCanvas'
 import { isClipped, useClipPlanes } from './clipping'
+import { fetchGz } from './volumes'
 
 const URL = `${import.meta.env.BASE_URL}${tracts.display.file}`
 
@@ -28,12 +29,7 @@ interface Streamline {
 
 let cache: Promise<Float32Array> | null = null
 function loadStreamlines(): Promise<Float32Array> {
-  cache ??= fetch(URL)
-    .then((r) => {
-      if (!r.ok) throw new Error(`${URL}: ${r.status}`)
-      return r.arrayBuffer()
-    })
-    .then((b) => new Float32Array(b))
+  cache ??= fetchGz(URL).then((b) => new Float32Array(b))
   return cache
 }
 

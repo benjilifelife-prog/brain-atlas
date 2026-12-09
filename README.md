@@ -1,18 +1,45 @@
 # Deep Brain Atlas
 
+[![Test, build and publish](https://github.com/benjilifelife-prog/brain-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/benjilifelife-prog/brain-atlas/actions/workflows/pages.yml)
+
+**[Open the live atlas](https://benjilifelife-prog.github.io/brain-atlas/)** (a laptop or desktop
+with a recent browser works best; it also runs on phones; nothing to install).
+
+![A left pure motor lacune in the internal capsule, with the corticospinal fibres it cuts lit up and the computed deficits](docs/screenshots/stroke-fibres.jpg)
+
 An interactive 3D atlas of the deep brain, where deep strokes strike: the basal ganglia, internal
 capsule and thalamus. Every shape is built from published MRI atlases (none is hand-sculpted),
-and the MRI slice view samples the real template image.
+the arteries and fibre tracts come from population imaging studies, and the clinical signs of
+each stroke are **computed from what the lesion destroys**, not looked up. Pick one of 19 stroke
+syndromes, or click any artery to block it, and read the simulated CT or diffusion MRI over time.
+
+![An M1 occlusion: bright on diffusion MRI within the hour, invisible on CT at first, dark on CT by 24 hours](docs/screenshots/stroke-timecourse.gif)
+
+| | |
+| --- | --- |
+| ![The lateral lenticulostriate territory and the nuclei inside it](docs/screenshots/blood-supply.jpg) **Blood supply**: real arterial centrelines and stroke-derived territories, with the share of each nucleus an artery feeds. | ![The corticospinal tract coloured by body part](docs/screenshots/tracts.jpg) **Fibre tracts**: population tractography; face, arm and leg fibres fall into the textbook order in the capsule on their own. |
+| ![A left putaminal haemorrhage on simulated CT](docs/screenshots/ct-haemorrhage.jpg) **Strokes**: 19 syndromes on simulated CT and DWI, with a body map and the reason for every sign. | ![A read-the-scan quiz question](docs/screenshots/quiz.jpg) **Quiz**: read the scan, patient to lesion, find it on the MRI, which artery; generated from the data. |
+
+**How it works:** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) (atlases and registration, the
+somatotopy result, the deficit engine, shipping). **For reviewers:** [docs/REVIEW_SHEET.md](docs/REVIEW_SHEET.md).
+
+## About
+
+I'm Brandon Cunningham, a molecular, cell and developmental biology student at UC Santa Cruz.
+I designed and directed this project; the code was written with an AI coding assistant (Claude
+Code), one milestone at a time, and the commit history records that.
 
 > **Status:** a teaching tool, not a clinical one. Every text, rule and threshold is marked
-> `verified: false` until checked by hand; `data/NEEDS_REVIEW.md` lists what to check.
+> `verified: false` until checked by hand or by a clinician;
+> [docs/REVIEW_SHEET.md](docs/REVIEW_SHEET.md) lays out everything to check, and
+> `data/NEEDS_REVIEW.md` lists the known limits.
 
 ## Run
 
 ```sh
 npm install
 npm run dev        # http://localhost:5191
-npm test           # deficit rules, tracts, quiz and link tests
+npm test           # deficit rules, tracts, quiz, links, review sheet in sync
 npm run build      # type-check and production build into dist/
 ```
 
@@ -124,7 +151,8 @@ six structures qualify. Keys: 1–4 to answer, Enter for the next question.
 python3 -m venv .venv && .venv/bin/pip install nibabel scikit-image scipy numpy trimesh fast-simplification matplotlib
 tools/atlas/fetch_atlases.sh       # downloads the atlases into tools/atlas/raw (git-ignored)
 .venv/bin/pip install antspyx skan # for the arteries
-npm run atlas                      # ~20 min (the lacune search in build_lesions is slow); meshes, MRI and label volumes, registration, arteries, territories, tracts, lesions
+npm run atlas                      # ~20 min (slow lacune search): meshes, volumes, registration,
+                                   # arteries, territories, tracts, lesions; then packs public/ (meshopt + gzip)
 .venv/bin/python tools/atlas/qc_slices.py   # outlines over the MRI, for checking by eye
 ```
 
@@ -143,9 +171,14 @@ npm run atlas                      # ~20 min (the lacune search in build_lesions
 The territory meshes and `public/volumes/territories.bin` are adapted from the Liu et al. atlas
 and are shared under the same CC BY-SA 4.0 licence. Both arterial atlases were moved from
 MNI152NLin6Asym into 2009c with TemplateFlow's ANTs transform (`tools/atlas/register_nlin6.py`).
-`public/tracts/streamlines.bin` and `public/volumes/tracts.bin` are adapted from the HCP-1065
-atlas and shared under CC BY-SA 4.0; the HCP data use terms ask that the WU-Minn HCP Consortium
-be acknowledged.
+The streamline and tract-volume files in `public/` are adapted from the HCP-1065 atlas and shared
+under CC BY-SA 4.0, and, as data derived from the Human Connectome Project, under the
+[WU-Minn HCP open access data use terms](https://www.humanconnectome.org/study/hcp-young-adult/document/wu-minn-hcp-consortium-open-access-data-use-terms).
+
+Data were provided in part by the Human Connectome Project, WU-Minn Consortium (Principal
+Investigators: David Van Essen and Kamil Ugurbil; 1U54MH091657) funded by the 16 NIH Institutes
+and Centers that support the NIH Blueprint for Neuroscience Research; and by the McDonnell Center
+for Systems Neuroscience at Washington University.
 
 ICBM 2009c: Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal
 Neurological Institute, McGill University.

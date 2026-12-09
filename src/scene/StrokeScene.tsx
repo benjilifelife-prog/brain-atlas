@@ -1,3 +1,4 @@
+import { bake } from './gltfGeometry'
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
@@ -21,7 +22,7 @@ function useMeshIndex(url: string, prefix: string) {
     const out = new Map<string, Mesh>()
     gltf.scene.traverse((o) => {
       const m = o as Mesh
-      if (m.isMesh) out.set(m.name.replace(prefix, ''), m)
+      if (m.isMesh) out.set(m.name.replace(prefix, ''), bake(m))
     })
     return out
   }, [gltf, prefix])
